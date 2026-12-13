@@ -1,414 +1,623 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>LCEL: the pipe-operator pattern used to compose everything</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --accent: #3D4FE0;
-  --accent-dim: rgba(61,79,224,0.08);
-  --amber: #A8712E;
-  --amber-dim: rgba(168,113,46,0.09);
-  --teal: #1E8A72;
-  --bg: #FDFDFB;
-  --surface: #ffffff;
-  --code-bg: #F7F6F2;
-  --text: #1A1F2B;
-  --text-dim: #565F70;
-  --border: #E6E4DD;
-  --shadow-sm: 0 1px 2px rgba(26,31,43,0.04), 0 1px 1px rgba(26,31,43,0.03);
+  --ink: #14122B;
+  --ink-soft: #5B5A78;
+  --bg: #F7F6FD;
+  --surface: #FFFFFF;
+  --line: #E7E4F5;
+  --violet: #7C3AED;
+  --pink: #EC4899;
+  --orange: #F97316;
+  --cyan: #06B6D4;
+  --green: #10B981;
+  --grad: linear-gradient(115deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
+  --grad-cool: linear-gradient(115deg, #06B6D4, #7C3AED);
+  --shadow: 0 1px 2px rgba(20,18,43,0.05), 0 12px 32px -14px rgba(76,29,149,0.22);
+  --radius: 18px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Lora', serif;
+  background:
+    radial-gradient(900px 600px at 105% 30%, rgba(6,182,212,0.08), transparent 60%),
+    radial-gradient(800px 600px at -10% 70%, rgba(236,72,153,0.07), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
 
 .progress-bar {
-  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--amber));
-  z-index: 100;
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: var(--grad); z-index: 100;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6);
 }
 
+/* Hero */
 .masthead {
-  background:
-    radial-gradient(900px 420px at 12% -15%, var(--accent-dim), transparent 60%),
-    radial-gradient(700px 360px at 100% -10%, var(--amber-dim), transparent 55%),
-    var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 60px 24px 46px;
+  position: relative; overflow: hidden;
+  background: #120B2E;
+  color: #fff;
+  padding: 76px 24px 120px;
 }
-.masthead-inner { max-width: 760px; margin: 0 auto; }
+.masthead::before {
+  content: ''; position: absolute; inset: -40%;
+  background:
+    radial-gradient(closest-side at 20% 30%, rgba(124,58,237,0.85), transparent),
+    radial-gradient(closest-side at 75% 25%, rgba(236,72,153,0.75), transparent),
+    radial-gradient(closest-side at 60% 85%, rgba(249,115,22,0.55), transparent),
+    radial-gradient(closest-side at 15% 90%, rgba(6,182,212,0.55), transparent);
+  filter: blur(30px);
+}
+.masthead::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.masthead-inner { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; }
 .masthead-top {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
 }
 .series-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent);
-  background: var(--accent-dim); border: 1px solid rgba(61,79,224,0.18);
-  border-radius: 999px; padding: 5px 14px 5px 6px;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 6px 16px 6px 6px;
 }
 .series-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--accent); color: #fff;
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad); color: #fff;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
 }
-.masthead-meta { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim); }
+.masthead-meta {
+  font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 14px;
+}
 h1 {
-  font-family: 'Inter', sans-serif; font-size: clamp(30px, 4.6vw, 44px); font-weight: 800;
-  line-height: 1.14; letter-spacing: -0.015em; margin: 0 0 18px; color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 5.6vw, 60px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+  margin: 0 0 22px; color: #fff;
+}
+.ornament {
+  width: 84px; height: 6px; border-radius: 6px; margin: 0 0 22px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6, #FB923C);
+  font-size: 0; overflow: hidden;
 }
 .dek {
-  font-family: 'Lora', serif; font-style: italic; font-size: 19px; line-height: 1.55;
-  color: var(--text-dim); max-width: 640px; margin: 0;
+  font-size: 19.5px; line-height: 1.6; font-weight: 400;
+  color: rgba(255,255,255,0.86); max-width: 660px; margin: 0;
 }
 
-.wrap { max-width: 952px; margin: 0 auto; padding: 56px 24px 0; }
-.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
+/* Layout: content card overlaps the hero */
+.wrap { max-width: 1060px; margin: -72px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.layout {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start;
+  background: var(--surface); border-radius: 28px; box-shadow: var(--shadow);
+  padding: 48px 48px 0;
+}
 
-.side-rail { position: sticky; top: 28px; align-self: start; }
-.side-rail-inner { border-left: 1px solid var(--border); padding-left: 20px; }
+.side-rail { position: sticky; top: 24px; align-self: start; }
+.side-rail-inner {
+  background: linear-gradient(180deg, #FAF8FF, #F4F1FE);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 16px 18px;
+}
 .side-rail-label {
-  font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 12px; padding-left: 8px;
 }
-.toc { display: flex; flex-direction: column; gap: 9px; margin: 0 0 24px; }
+.toc { display: flex; flex-direction: column; gap: 3px; margin: 0 0 4px; }
 .toc a {
-  display: block; font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.4;
-  color: var(--text-dim); text-decoration: none;
-  border-left: 2px solid transparent; padding-left: 12px; margin-left: -14px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  display: block; font-size: 13.5px; line-height: 1.4; font-weight: 500;
+  color: var(--ink-soft); text-decoration: none;
+  padding: 7px 10px; border-radius: 10px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.toc a.toc-sub { font-size: 12.5px; padding-left: 24px; color: #7A8190; }
-.toc a:hover { color: var(--text); }
-.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.side-rail-divider { height: 1px; background: var(--border); margin: 20px 0; }
-.mini-progress-track { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
-.mini-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: 3px; }
-.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+.toc a:hover { background: rgba(124,58,237,0.07); color: var(--ink); }
+.toc a.active {
+  color: #fff; background: var(--grad); font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(236,72,153,0.6);
+}
+.side-rail-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.mini-progress-track { height: 8px; border-radius: 8px; background: #E9E5FA; overflow: hidden; margin: 0 8px 8px; }
+.mini-progress-fill { height: 100%; background: var(--grad); border-radius: 8px; }
+.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); padding-left: 8px; }
 
-.prose { min-width: 0; padding-bottom: 90px; counter-reset: section; }
+/* Prose */
+.prose { min-width: 0; padding-bottom: 72px; counter-reset: section; }
+.prose > p:first-of-type { font-size: 20px; line-height: 1.7; color: var(--ink); }
 .prose > p:first-of-type::first-letter {
-  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 3.4em; line-height: 0.85;
-  float: left; margin: 0.03em 0.09em 0 0; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 3.6em; line-height: 0.85; float: left; margin: 0.04em 0.1em 0 0;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 h2 {
+  --c1: #7C3AED; --c2: #EC4899;
   counter-increment: section;
-  font-family: 'Inter', sans-serif; font-size: 23px; font-weight: 700;
-  margin: 56px 0 18px; color: var(--text); scroll-margin-top: 24px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  margin: 68px 0 20px; color: var(--ink); scroll-margin-top: 24px;
 }
 h2::before {
   content: counter(section, decimal-leading-zero);
-  display: block; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 500;
-  letter-spacing: 0.1em; color: var(--accent); opacity: 0.6; margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-bottom: 14px; border-radius: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 8px 18px -8px var(--c2);
+  display: flex; width: 44px;
 }
-h3 {
-  font-family: 'Inter', sans-serif; font-size: 18.5px; font-weight: 700;
-  margin: 42px 0 14px; color: var(--text); scroll-margin-top: 24px;
-  display: flex; align-items: center; gap: 10px;
-}
-h3::before {
-  content: ''; width: 14px; height: 2px; border-radius: 2px;
-  background: var(--amber); flex: 0 0 auto;
-}
+.prose h2:nth-of-type(5n+1) { --c1: #7C3AED; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+2) { --c1: #06B6D4; --c2: #3B82F6; }
+.prose h2:nth-of-type(5n+3) { --c1: #F97316; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+4) { --c1: #10B981; --c2: #06B6D4; }
+.prose h2:nth-of-type(5n+5) { --c1: #F59E0B; --c2: #EF4444; }
 
 p { margin: 0 0 22px; }
-strong { font-weight: 600; color: var(--text); }
-em { color: var(--text-dim); }
+strong { font-weight: 700; color: var(--ink); }
+em { color: inherit; }
 code {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.84em;
-  background: var(--accent-dim); color: var(--accent);
-  padding: 0.12em 0.38em; border-radius: 4px; overflow-wrap: anywhere;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82em; font-weight: 500;
+  background: #F3EEFF; color: #6D28D9;
+  padding: 0.14em 0.45em; border-radius: 6px;
 }
-ul, ol { padding-left: 26px; margin: 0 0 22px; }
-li { margin-bottom: 10px; }
+ul, ol { padding-left: 26px; margin: 0 0 24px; }
+li { margin-bottom: 12px; padding-left: 6px; }
 
-/* Code blocks */
-.code {
-  background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
-  margin: 8px 0 26px; overflow: hidden; box-shadow: var(--shadow-sm);
+/* Glossary list (first list) becomes cards */
+.prose > ul.glossary {
+  list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px;
 }
-.code-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #FBFAF7, #F3F2EC);
+.prose > ul.glossary > li {
+  margin: 0; padding: 16px 18px; font-size: 15.5px; line-height: 1.6;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  border-top: 4px solid var(--violet);
 }
-.code-lang {
-  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500;
-  letter-spacing: 0.04em; color: var(--text-dim);
-}
-.copy-btn {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
-  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 6px; padding: 3px 10px; cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.copy-btn:hover { color: var(--accent); border-color: rgba(61,79,224,0.35); }
-.copy-btn.copied { color: var(--teal); border-color: rgba(30,138,114,0.4); }
-.code pre {
-  margin: 0; padding: 16px 20px 18px; overflow-x: auto;
-  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.65;
-}
-.code pre code {
-  background: none; color: var(--text); padding: 0; border-radius: 0;
-  font-size: inherit; line-height: inherit;
-}
-.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: var(--accent); font-weight: 600; }
-.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: var(--amber); }
-.code .c, .code .c1, .code .cm { color: #8A8F9C; font-style: italic; }
-.code .nb, .code .bp { color: var(--teal); }
-.code .mi, .code .m, .code .mf { color: #B0415A; }
+.prose > ul.glossary > li:nth-child(5n+2) { border-top-color: var(--pink); }
+.prose > ul.glossary > li:nth-child(5n+3) { border-top-color: var(--orange); }
+.prose > ul.glossary > li:nth-child(5n+4) { border-top-color: var(--cyan); }
+.prose > ul.glossary > li:nth-child(5n+5) { border-top-color: var(--green); }
+.prose > ul.glossary > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.prose > ul.glossary > li strong { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; color: var(--violet); }
 
-/* Line-by-line walkthroughs */
-.walkthrough {
-  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
-  border-radius: 10px; padding: 18px 24px 6px; margin: 0 0 30px; box-shadow: var(--shadow-sm);
+/* Other bullet lists: gradient dots */
+.prose > ul > li { position: relative; list-style: none; }
+.prose > ul:not(.glossary) { padding-left: 4px; }
+.prose > ul:not(.glossary) > li { padding-left: 30px; }
+.prose > ul:not(.glossary) > li::before {
+  content: ''; position: absolute; left: 4px; top: 0.62em;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--grad); box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
 }
-.walkthrough p.wt-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 12px;
+.prose > ul:not(.glossary) > li:nth-child(even)::before { background: var(--grad-cool); box-shadow: 0 0 0 4px rgba(6,182,212,0.14); }
+
+/* Numbered list (three layers) */
+.prose > ol:not(.roadmap) { list-style: none; padding: 0; counter-reset: olc; }
+.prose > ol:not(.roadmap) > li {
+  counter-increment: olc; position: relative; padding: 4px 0 4px 52px; margin-bottom: 16px;
 }
-.walkthrough ul { padding-left: 20px; }
-.walkthrough li { font-size: 16.5px; line-height: 1.65; }
+.prose > ol:not(.roadmap) > li::before {
+  content: counter(olc); position: absolute; left: 0; top: 2px;
+  width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--grad-cool);
+}
 
 /* Callout */
 .callout {
-  position: relative;
-  background: linear-gradient(135deg, var(--amber-dim), rgba(255,255,255,0));
-  border: 1px solid rgba(168,113,46,0.22); border-left: 4px solid var(--amber);
-  border-radius: 10px; padding: 24px 28px; margin: 40px 0; font-size: 17px; overflow: hidden;
+  position: relative; margin: 48px 0; padding: 28px 30px 26px;
+  border-radius: var(--radius); font-size: 17.5px; color: var(--ink);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 18px 40px -22px rgba(236,72,153,0.55);
 }
 .callout::before {
-  content: '\201C'; position: absolute; top: -18px; left: 16px;
-  font-family: 'Lora', serif; font-size: 84px; color: var(--amber); opacity: 0.16; line-height: 1;
+  content: '\26A1'; position: absolute; top: -18px; left: 24px;
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; font-size: 18px;
 }
-.callout strong { color: var(--amber); }
+.callout strong {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
-/* Warning / security notes */
-.note {
-  background: rgba(176,65,90,0.05); border: 1px solid rgba(176,65,90,0.2);
-  border-left: 4px solid #B0415A; border-radius: 10px;
-  padding: 18px 24px 4px; margin: 8px 0 30px; font-size: 17px;
+/* Roadmap */
+.roadmap {
+  list-style: none; position: relative; margin: 12px 0 28px; padding: 10px 0;
+  counter-reset: step;
 }
-.note p.note-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: #B0415A; margin: 0 0 8px;
+.roadmap::before {
+  content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, #7C3AED, #EC4899, #F97316, #10B981, #06B6D4);
+  opacity: 0.35;
 }
-.note p { margin-bottom: 14px; }
-
-/* Comparison table */
-.table-wrap {
-  margin: 28px 0 30px; border: 1px solid var(--border); border-radius: 12px;
-  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow-sm);
+.roadmap li {
+  --c: #7C3AED;
+  counter-increment: step; position: relative;
+  padding: 10px 0 10px 62px; margin: 0;
+  font-size: 15.5px; font-weight: 500; color: var(--ink-soft);
 }
-table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; }
-th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
-thead th {
-  background: #F6F5F0; font-weight: 700; color: var(--text-dim); font-size: 11.5px;
-  text-transform: uppercase; letter-spacing: 0.06em;
+.roadmap li:nth-child(5n+2) { --c: #EC4899; }
+.roadmap li:nth-child(5n+3) { --c: #F97316; }
+.roadmap li:nth-child(5n+4) { --c: #10B981; }
+.roadmap li:nth-child(5n+5) { --c: #06B6D4; }
+.roadmap li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute; left: 0; top: 4px; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--c);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--c);
+  z-index: 1;
 }
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:nth-child(even) td { background: #FCFCFA; }
-td.row-label { font-weight: 600; color: var(--text); }
-thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; }
-td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
-table { table-layout: fixed; }
-th:first-child, td:first-child { width: 20%; }
-
-/* Wide (4+ column) tables break out into the right margin on large screens */
-.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
-@media (min-width: 1280px) {
-  .table-wrap.wide { margin-right: -170px; }
+.roadmap li.current {
+  color: var(--ink); font-weight: 700;
+  background: linear-gradient(90deg, rgba(124,58,237,0.09), rgba(236,72,153,0.05), transparent);
+  border-radius: 14px;
+}
+.roadmap li.current em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: var(--grad); padding: 2px 10px; border-radius: 999px; margin-left: 6px;
+  vertical-align: 2px;
+}
+.roadmap li.current::before {
+  background: var(--grad); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(236,72,153,0.8);
 }
 
 /* Figures */
 .figure {
-  margin: 44px 0; text-align: center; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 32px 28px 22px; box-shadow: var(--shadow-sm);
+  margin: 48px 0; text-align: center; position: relative;
+  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  border: 1px solid var(--line); border-radius: 22px;
+  padding: 36px 28px 22px; box-shadow: var(--shadow);
+}
+.figure::before {
+  content: ''; position: absolute; top: -1px; left: 28px; right: 28px; height: 4px;
+  border-radius: 0 0 6px 6px; background: var(--grad);
 }
 .figure svg { max-width: 100%; height: auto; }
 .figure-caption {
-  font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; color: var(--text-dim);
-  text-align: left; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+  text-align: left; margin-top: 20px; padding: 12px 16px;
+  background: #F6F3FF; border-radius: 12px;
 }
 
 .closing {
-  margin-top: 8px; font-style: italic; color: var(--text-dim);
+  margin-top: 6px; padding: 24px 26px; border-radius: var(--radius);
+  background: var(--grad-cool); color: #fff; font-size: 17.5px; font-weight: 500;
+  box-shadow: 0 18px 36px -20px rgba(6,182,212,0.8);
 }
 
-/* Previous / next */
+/* Pager */
 .pager {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border);
+  margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line);
 }
 .pager-card {
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 20px; box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background: var(--grad); border-radius: var(--radius);
+  padding: 20px 24px; color: #fff;
+  box-shadow: 0 16px 34px -18px rgba(236,72,153,0.8);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pager-card:hover { border-color: rgba(61,79,224,0.4); transform: translateY(-1px); }
+.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(124,58,237,0.9); }
 .pager-card.next { text-align: right; }
 .pager-card.next:only-child { grid-column: 2; }
 .pager-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.85);
 }
-.pager-title { font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.pager-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; }
 
-.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 36px 24px; }
+/* Footer */
+.site-footer { margin-top: 64px; background: #120B2E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
+.site-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
 .site-footer-inner {
-  max-width: 952px; margin: 0 auto; display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim);
+  max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px;
 }
-.footer-mark { font-weight: 600; color: var(--text); }
+.footer-mark {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 40px 36px 0; }
   .side-rail { display: none; }
-  .prose { max-width: 680px; width: 100%; margin: 0 auto; }
+  .prose { max-width: 700px; width: 100%; margin: 0 auto; }
 }
-@media (max-width: 540px) {
-  .masthead { padding: 44px 20px 34px; }
-  .wrap { padding: 40px 20px 0; }
-  .prose > p:first-of-type::first-letter { font-size: 2.6em; }
+@media (max-width: 640px) {
+  .masthead { padding: 52px 20px 100px; }
+  .wrap { padding: 0 12px; }
+  .layout { padding: 30px 20px 0; border-radius: 22px; }
+  h2 { font-size: 24px; }
+  .prose > ul.glossary { grid-template-columns: 1fr; }
+  .prose > p:first-of-type::first-letter { font-size: 2.8em; }
   .pager { grid-template-columns: 1fr; }
   .pager-card.next:only-child { grid-column: 1; }
-  .code pre { font-size: 12.5px; }
-  table { table-layout: auto; min-width: 560px; }
 }
 
+/* ---------- Components used in Articles 2–15 ---------- */
+
+/* Sub-headings */
+h3 {
+  font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 46px 0 14px; color: var(--ink);
+  scroll-margin-top: 24px; display: flex; align-items: center; gap: 12px;
+}
+h3::before {
+  content: ''; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto;
+  background: var(--grad); transform: rotate(45deg);
+  box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+}
+.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #7D7A9C; position: relative; }
+.toc a.toc-sub::before {
+  content: ''; position: absolute; left: 12px; top: 50%; width: 5px; height: 5px;
+  border-radius: 50%; background: #C4BEE0; transform: translateY(-50%);
+}
+.toc a.toc-sub.active { color: #fff; }
+.toc a.toc-sub.active::before { background: #fff; }
+
+/* Code blocks: dark editor window */
+.code {
+  background: #16122E; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(76,29,149,0.65);
+  border: 1px solid #2A2350;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 10px 16px; background: #1F1A40; border-bottom: 1px solid #2A2350;
+}
+.code-lang {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #A9A3D6;
+}
+.code-lang::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57;
+  box-shadow: 16px 0 0 #FEBC2E, 32px 0 0 #28C840; margin-right: 34px;
+}
+.copy-btn {
+  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+  color: #E9E6FF; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.copy-btn:hover { background: var(--grad); border-color: transparent; }
+.copy-btn.copied { background: #10B981; border-color: transparent; color: #fff; }
+.code pre {
+  margin: 0; padding: 18px 22px 20px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
+  scrollbar-color: #3B3270 transparent;
+}
+.code pre code { background: none; color: #E9E6FF; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
+.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: #F472B6; font-weight: 600; }
+.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: #86EFAC; }
+.code .si { color: #FCD34D; }
+.code .c, .code .c1, .code .cm { color: #8B87B5; font-style: italic; }
+.code .nb, .code .bp, .code .vm { color: #67E8F9; }
+.code .mi, .code .m, .code .mf { color: #FDBA74; }
+.code .nf, .code .nc, .code .ne { color: #C4B5FD; font-weight: 600; }
+.code .nd { color: #FCD34D; }
+.code .nn { color: #F9A8D4; }
+.code .o { color: #F9A8D4; }
+
+/* Line-by-line walkthroughs */
+.walkthrough {
+  position: relative; background: linear-gradient(180deg, #F8F6FF, #FFFFFF);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px 24px 8px 26px; margin: -6px 0 32px; overflow: hidden;
+}
+.walkthrough::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-cool);
+}
+.walkthrough p.wt-label {
+  display: inline-block; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #fff; background: var(--grad-cool); padding: 3px 12px; border-radius: 999px; margin: 0 0 14px;
+}
+.walkthrough ul { padding-left: 4px; }
+.walkthrough li { font-size: 16px; line-height: 1.65; list-style: none; position: relative; padding-left: 22px; }
+.walkthrough li::before {
+  content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px;
+  border-radius: 2px; background: var(--cyan); transform: rotate(45deg);
+}
+
+/* Warning / security notes */
+.note {
+  position: relative; background: linear-gradient(135deg, #FFF1F2, #FFF7ED);
+  border: 1px solid #FECDD3; border-radius: 16px;
+  padding: 20px 24px 6px 64px; margin: 10px 0 32px; font-size: 17px;
+}
+.note::before {
+  content: '!'; position: absolute; left: 18px; top: 20px;
+  width: 30px; height: 30px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #F43F5E, #F97316);
+  box-shadow: 0 8px 16px -8px rgba(244,63,94,0.8);
+}
+.note p.note-label {
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #E11D48; margin: 0 0 6px;
+}
+.note p { margin-bottom: 14px; }
+.note code { background: rgba(255,255,255,0.7); color: #BE123C; }
+
+/* Tables */
+.table-wrap {
+  margin: 28px 0 32px; border: 1px solid var(--line); border-radius: 16px;
+  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; table-layout: fixed; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+thead tr { background: linear-gradient(115deg, #7C3AED, #DB2777); }
+thead th {
+  background: transparent; color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 0;
+}
+thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; background: rgba(255,255,255,0.18); color: #fff; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: #FAF8FF; }
+tbody tr:hover td { background: #F3EEFF; }
+td.row-label { font-weight: 700; color: var(--violet); font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
+td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
+th:first-child, td:first-child { width: 20%; }
+.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
+
+@media (max-width: 640px) {
+  .code pre { font-size: 12.5px; }
+  .code-lang::before { display: none; }
+  table { table-layout: auto; min-width: 560px; }
+  .note { padding-left: 22px; padding-top: 58px; }
+}
 </style>
 </head>
 <body>
 <div class="progress-bar" id="progressBar"></div>
-
 <header class="masthead">
-  <div class="masthead-inner">
-    <div class="masthead-top">
-      <span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
-      <span class="masthead-meta">Article 07 / 15 · ~7 min read</span>
-    </div>
-    <h1>LCEL: the pipe-operator pattern used to compose everything</h1>
-    <p class="dek">Why Article 6's two-step prompt-then-model code collapses into one expression: the Runnable interface every LangChain piece shares, the pipe operator that composes them, and where that straight-line model runs out.</p>
-  </div>
+<div class="masthead-inner">
+<div class="masthead-top">
+<span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
+<span class="masthead-meta">Article 07 / 15 · ~7 min read</span>
+</div>
+<h1>LCEL: the pipe-operator pattern used to compose everything</h1>
+<div class="ornament" aria-hidden="true"></div>
+<p class="dek">Why Article 6's two-step prompt-then-model code collapses into one expression: the Runnable interface every LangChain piece shares, the pipe operator that composes them, and where that straight-line model runs out.</p>
+</div>
 </header>
-
 <main class="wrap">
-  <div class="layout">
-    <aside class="side-rail">
-      <div class="side-rail-inner">
-        <div class="side-rail-label">In this article</div>
-        <nav class="toc" aria-label="Table of contents">
-          <a class="toc-main" href="#the-one-idea-underneath-everything-runnable">The one idea: Runnable</a><a class="toc-main" href="#rewriting-article-6-s-classifier-as-one-chain">Article 6's classifier as a chain</a><a class="toc-main" href="#runnableparallel-running-steps-side-by-side">RunnableParallel</a><a class="toc-sub" href="#the-tidewave-version">The Tidewave version</a><a class="toc-main" href="#batch-the-method-every-chain-already-has">.batch()</a><a class="toc-main" href="#where-lcel-stops-being-the-right-tool">Where LCEL stops</a><a class="toc-main" href="#what-s-next">What's next</a>
-        </nav>
-        <div class="side-rail-divider"></div>
-        <div class="side-rail-label">Series progress</div>
-        <div class="mini-progress-track"><div class="mini-progress-fill" style="width:46.7%"></div></div>
-        <div class="mini-progress-text">Article 7 of 15</div>
-      </div>
-    </aside>
-
-    <article class="prose">
-<p>Look back at how Article 6 ended: format a prompt with <code>template.invoke({...})</code>, then separately call <code>.invoke()</code> again on a model with the result. Two steps, two variables, one obvious question: why isn't this just one expression? LCEL, LangChain Expression Language, is the answer, and it's less a separate feature to learn than a consequence of one design decision made consistently across the whole framework.</p>
+<div class="layout">
+<aside class="side-rail">
+<div class="side-rail-inner">
+<div class="side-rail-label">In this article</div>
+<nav aria-label="Table of contents" class="toc"><a class="toc-main" href="#the-one-idea-underneath-everything-runnable">The one idea: Runnable</a><a class="toc-main" href="#rewriting-article-6-s-classifier-as-one-chain">Article 6's classifier as a chain</a><a class="toc-main" href="#runnableparallel-running-steps-side-by-side">RunnableParallel</a><a class="toc-sub" href="#the-tidewave-version">The Tidewave version</a><a class="toc-main" href="#batch-the-method-every-chain-already-has">.batch()</a><a class="toc-main" href="#where-lcel-stops-being-the-right-tool">Where LCEL stops</a><a class="toc-main" href="#what-s-next">What's next</a></nav>
+<div class="side-rail-divider"></div>
+<div class="side-rail-label">Series progress</div>
+<div class="mini-progress-track"><div class="mini-progress-fill" style="width:46.7%"></div></div>
+<div class="mini-progress-text">Article 7 of 15</div>
+</div>
+</aside>
+<article class="prose"><p>Look back at how Article 6 ended. You built a prompt with <code>template.invoke({...})</code>, and then called <code>.invoke()</code> again, on a model, with the result. Two steps, two variables, and one obvious question: why is this not one single expression? <strong>LCEL</strong>, the LangChain Expression Language, is the answer. It is less a separate feature to learn and more a natural result of one design decision that LangChain applies everywhere.</p>
 <h2 id="the-one-idea-underneath-everything-runnable">The one idea underneath everything: <code>Runnable</code></h2>
-<p>Every piece of LangChain you've used so far, a prompt template, a chat model, and every piece you're about to use, an output parser, a retriever, later in this series, implements the same shared interface: <code>Runnable</code>. Anything that's a <code>Runnable</code> gets <code>.invoke()</code>, <code>.batch()</code>, and <code>.stream()</code> for free (plus async twins, <code>.ainvoke()</code> and friends), with the same meaning every time: take one input and produce one output, take a list of inputs and produce a list of outputs, or produce an output as a stream of pieces. You've already been using this without the name attached to it: <code>template.invoke({...})</code> and <code>model.invoke(messages)</code> are the exact same method, defined once, implemented by two different classes.</p>
-<p>Python's <code>|</code> operator, normally bitwise OR, is overloaded on <code>Runnable</code> to mean something else entirely: compose. <code>a | b</code> builds a <code>RunnableSequence</code> where <code>a</code>'s output becomes <code>b</code>'s input. That's the entire mechanism. Nothing about prompts or models is special-cased into it.</p>
+<p>Every piece of LangChain you have used so far (a prompt template, a chat model) and every piece you will use soon (an output parser, a retriever) follows the same shared interface, called <strong><code>Runnable</code></strong>. An <em>interface</em> is a promise that a class offers certain methods. Anything that is a <code>Runnable</code> automatically gets these three methods, and they always mean the same thing:</p>
+<ul>
+<li><code>.invoke()</code>: take one input and produce one output.</li>
+<li><code>.batch()</code>: take a list of inputs and produce a list of outputs.</li>
+<li><code>.stream()</code>: produce the output as a stream of small pieces.</li>
+</ul>
+<p>(There are also <em>async</em> versions, such as <code>.ainvoke()</code>, for programs that do many things at once. You will not need them in this series.)</p>
+<p>You have already been using this without knowing its name. <code>template.invoke({...})</code> and <code>model.invoke(messages)</code> are the same method, defined once and provided by two different classes.</p>
+<p>In normal Python, the <code>|</code> symbol means "bitwise OR". LangChain gives it a new meaning for <code>Runnable</code> objects: <strong>join them together</strong>. <code>a | b</code> creates a <code>RunnableSequence</code>, in which the output of <code>a</code> becomes the input of <code>b</code>. Think of a pipe in a kitchen: water goes in one end and comes out the other end into the next pipe. That is the whole mechanism. Nothing about prompts or models is treated as a special case.</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model</span>
 
 <span class="n">template</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
-    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;You are a concise, helpful assistant for </span><span class="si">{product}</span><span class="s2">.&quot;</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{question}</span><span class="s2">&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"system"</span><span class="p">,</span> <span class="s2">"You are a concise, helpful assistant for </span><span class="si">{product}</span><span class="s2">."</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"human"</span><span class="p">,</span> <span class="s2">"</span><span class="si">{question}</span><span class="s2">"</span><span class="p">),</span>
 <span class="p">])</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">get_model</span><span class="p">()</span>
 
 <span class="n">chain</span> <span class="o">=</span> <span class="n">template</span> <span class="o">|</span> <span class="n">model</span> <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
 
-<span class="n">response</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Tidewave&quot;</span><span class="p">,</span> <span class="s2">&quot;question&quot;</span><span class="p">:</span> <span class="s2">&quot;What plans do you offer?&quot;</span><span class="p">})</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"product"</span><span class="p">:</span> <span class="s2">"Tidewave"</span><span class="p">,</span> <span class="s2">"question"</span><span class="p">:</span> <span class="s2">"What plans do you offer?"</span><span class="p">})</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="p">)</span></code></pre></div>
-<p><code>get_model()</code> is Article 5's project helper, the same one Article 6 used, reused here again rather than constructing a provider class directly.</p>
-<div class="walkthrough"><p class="wt-label">Three Runnables, two pipes</p><ul><li><code>template | model</code> builds a <code>RunnableSequence</code> where the template's output, a <code>ChatPromptValue</code>, becomes the model's input. You already know this works, Article 6 showed <code>model.invoke()</code> accepting a <code>ChatPromptValue</code> directly; the pipe operator is just automating that same handoff instead of you doing it by hand across two lines.</li><li><code>| StrOutputParser()</code> adds a third step: the model's output, an <code>AIMessage</code>, becomes the parser's input, and <code>StrOutputParser</code> does exactly one thing, extract the message's text and return it as a plain string. Note <em>text</em>, not <code>.content</code>: with Claude thinking by default, <code>.content</code> is a list of blocks (Article 5), and <code>StrOutputParser</code> returns only the answer text, the same thing <code>.text</code> gives you, reasoning left out. It's a <code>Runnable</code> too, same as everything else here.</li><li><code>chain.invoke({...})</code> runs the whole sequence in one call: the dict goes into the first step, the template, and from there each step's output flows into the next. <code>chain</code> itself is a <code>Runnable</code>, meaning it can be composed into something larger the exact same way, chains built out of chains, all the way up.</li></ul></div>
+<p><code>get_model()</code> is Article 5's project helper again, the same one Article 6 used.</p>
+<p>Three Runnables, joined by two pipes:</p>
+<ul>
+<li><code>template | model</code> creates a sequence in which the template's output, a <code>ChatPromptValue</code>, becomes the model's input. You already know this works, because Article 6 showed <code>model.invoke()</code> accepting a <code>ChatPromptValue</code> directly. The pipe simply does that hand-over for you, instead of you doing it by hand across two lines.</li>
+<li><code>| StrOutputParser()</code> adds a third step. The model's output, an <code>AIMessage</code>, becomes the parser's input. <code>StrOutputParser</code> does exactly one thing: it takes the message's text and returns it as a plain string. Note that it returns the <em>text</em>, not <code>.content</code>. With Claude thinking by default, <code>.content</code> is a list of blocks (Article 5), and <code>StrOutputParser</code> returns only the answer text, the same as <code>.text</code>, with the reasoning left out. It is a <code>Runnable</code> too, like everything else here.</li>
+<li><code>chain.invoke({...})</code> runs the whole sequence in one call. The dictionary goes into the first step (the template), and each step's output flows into the next. <code>chain</code> is itself a <code>Runnable</code>, so it can be joined into something bigger in exactly the same way. You can build chains out of chains.</li>
+</ul>
 <div class="figure">
-  <svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
-    <rect x="10" y="50" width="160" height="60" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="90" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#1A1F2B">template</text>
-    <text x="90" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">ChatPromptValue</text>
-
-    <path d="M170 80 L216 80" stroke="#3D4FE0" stroke-width="2" marker-end="url(#arrowL1)"/>
-    <text x="193" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" fill="#3D4FE0">|</text>
-
-    <rect x="220" y="50" width="160" height="60" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="300" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#3D4FE0">model</text>
-    <text x="300" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">AIMessage</text>
-
-    <path d="M380 80 L426 80" stroke="#3D4FE0" stroke-width="2" marker-end="url(#arrowL1)"/>
-    <text x="403" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" fill="#3D4FE0">|</text>
-
-    <rect x="430" y="50" width="200" height="60" rx="8" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="530" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#A8712E">StrOutputParser</text>
-    <text x="530" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">str</text>
-
-    <text x="320" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">each step's output type is the next step's input type</text>
-
-    <defs>
-      <marker id="arrowL1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#3D4FE0"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 1 — RunnableSequence: a straight line, each pipe handing its left side's output to its right side's input.</div>
+<svg viewbox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="60" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="160" x="10" y="50"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="90" y="76">template</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="90" y="94">ChatPromptValue</text>
+<path d="M170 80 L216 80" marker-end="url(#arrowL1)" stroke="#7C3AED" stroke-width="2"></path>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="16" text-anchor="middle" x="193" y="70">|</text>
+<rect fill="#7C3AED" fill-opacity="0.10" height="60" rx="8" stroke="#7C3AED" stroke-width="1.5" width="160" x="220" y="50"></rect>
+<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="300" y="76">model</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="300" y="94">AIMessage</text>
+<path d="M380 80 L426 80" marker-end="url(#arrowL1)" stroke="#7C3AED" stroke-width="2"></path>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="16" text-anchor="middle" x="403" y="70">|</text>
+<rect fill="#EC4899" fill-opacity="0.10" height="60" rx="8" stroke="#EC4899" stroke-width="1.5" width="200" x="430" y="50"></rect>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="530" y="76">StrOutputParser</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="530" y="94">str</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="140">each step's output type is the next step's input type</text>
+<defs>
+<marker id="arrowL1" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#7C3AED"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 1: RunnableSequence: a straight line, each pipe handing its left side's output to its right side's input.</div>
 </div>
 <h2 id="rewriting-article-6-s-classifier-as-one-chain">Rewriting Article 6's classifier as one chain</h2>
-<p>The structured-output classifier from last article composes exactly the same way, since <code>with_structured_output</code> also returns a <code>Runnable</code>:</p>
+<p>The structured-output classifier from the last article joins up in exactly the same way, because <code>with_structured_output</code> also returns a <code>Runnable</code>:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">TicketClassification</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Structured classification of a Tidewave support message.&quot;&quot;&quot;</span>
-    <span class="n">category</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;billing&quot;</span><span class="p">,</span> <span class="s2">&quot;technical&quot;</span><span class="p">,</span> <span class="s2">&quot;feature_request&quot;</span><span class="p">,</span> <span class="s2">&quot;other&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;The best-fit category for this support message&quot;</span>
+<span class="w">    </span><span class="sd">"""Structured classification of a Tidewave support message."""</span>
+    <span class="n">category</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"billing"</span><span class="p">,</span> <span class="s2">"technical"</span><span class="p">,</span> <span class="s2">"feature_request"</span><span class="p">,</span> <span class="s2">"other"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"The best-fit category for this support message"</span>
     <span class="p">)</span>
-    <span class="n">priority</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="s2">&quot;medium&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;How urgently this message needs a response&quot;</span>
+    <span class="n">priority</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"How urgently this message needs a response"</span>
     <span class="p">)</span>
-    <span class="n">summary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;One-sentence summary of the issue&quot;</span><span class="p">)</span>
+    <span class="n">summary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"One-sentence summary of the issue"</span><span class="p">)</span>
 
 
 <span class="n">classify_template</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
-    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;You classify incoming support messages for </span><span class="si">{product}</span><span class="s2">.&quot;</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{message}</span><span class="s2">&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"system"</span><span class="p">,</span> <span class="s2">"You classify incoming support messages for </span><span class="si">{product}</span><span class="s2">."</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"human"</span><span class="p">,</span> <span class="s2">"</span><span class="si">{message}</span><span class="s2">"</span><span class="p">),</span>
 <span class="p">])</span>
 <span class="n">classifier</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">with_structured_output</span><span class="p">(</span>
-    <span class="n">TicketClassification</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;json_schema&quot;</span>
+    <span class="n">TicketClassification</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"json_schema"</span>
 <span class="p">)</span>
 
 <span class="n">classify_chain</span> <span class="o">=</span> <span class="n">classify_template</span> <span class="o">|</span> <span class="n">classifier</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">classify_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span>
-    <span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Tidewave&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;My card was charged twice this month and I need a refund ASAP.&quot;</span><span class="p">,</span>
+    <span class="s2">"product"</span><span class="p">:</span> <span class="s2">"Tidewave"</span><span class="p">,</span>
+    <span class="s2">"message"</span><span class="p">:</span> <span class="s2">"My card was charged twice this month and I need a refund ASAP."</span><span class="p">,</span>
 <span class="p">})</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">priority</span><span class="p">)</span></code></pre></div>
-<p>That's the entirety of Article 6's "Putting both together" section, minus the intermediate <code>prompt_value</code> variable. Same two pieces, same result, one expression instead of two statements.</p>
+<p>This is all of Article 6's "Putting both together" section, without the extra <code>prompt_value</code> variable. The same two pieces, the same result, but one expression instead of two statements.</p>
 <h2 id="runnableparallel-running-steps-side-by-side"><code>RunnableParallel</code>: running steps side by side</h2>
-<p>Sometimes you want more than one thing done with the same input, not one thing after another. <code>RunnableParallel</code> runs several <code>Runnable</code>s against the same input and collects their outputs into a dict, keyed by whatever names you give each branch. This one's worth seeing actually run, with real output, rather than taking on faith, since (unlike the model calls above) it needs no API key at all:</p>
+<p>Sometimes you want several things done with the <em>same</em> input, not one thing after another. <code>RunnableParallel</code> runs several Runnables on the same input and collects their outputs in a dictionary, using the names you give each branch. This example needs no API key at all, so you can run it and see the real output:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnableParallel</span><span class="p">,</span> <span class="n">RunnableLambda</span><span class="p">,</span> <span class="n">RunnablePassthrough</span>
 
 <span class="n">uppercase</span> <span class="o">=</span> <span class="n">RunnableLambda</span><span class="p">(</span><span class="k">lambda</span> <span class="n">text</span><span class="p">:</span> <span class="n">text</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span>
@@ -420,96 +629,81 @@ th:first-child, td:first-child { width: 20%; }
     <span class="n">word_count</span><span class="o">=</span><span class="n">word_count</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">parallel</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;hello world from tidewave&quot;</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">parallel</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"hello world from tidewave"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></code></pre></div>
-<p>This actually executes, and here's the genuine output:</p>
+<p>This is the real output:</p>
 <div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{'original': 'hello world from tidewave', 'upper': 'HELLO WORLD FROM TIDEWAVE', 'word_count': 4}</code></pre></div>
 <div class="figure">
-  <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
-    <rect x="255" y="10" width="130" height="46" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="320" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1F2B">"hello world..."</text>
-
-    <path d="M320 56 L120 96" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowL2)"/>
-    <path d="M320 56 L320 96" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowL2)"/>
-    <path d="M320 56 L520 96" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowL2)"/>
-
-    <rect x="40" y="97" width="160" height="50" rx="8" fill="#1E8A72" fill-opacity="0.10" stroke="#1E8A72" stroke-width="1.5"/>
-    <text x="120" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1E8A72">original</text>
-    <text x="120" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#565F70">RunnablePassthrough()</text>
-
-    <rect x="240" y="97" width="160" height="50" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="320" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3D4FE0">upper</text>
-    <text x="320" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#565F70">RunnableLambda(...)</text>
-
-    <rect x="440" y="97" width="160" height="50" rx="8" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="520" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#A8712E">word_count</text>
-    <text x="520" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#565F70">RunnableLambda(...)</text>
-
-    <path d="M120 147 L280 180" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowL2)"/>
-    <path d="M320 147 L320 180" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowL2)"/>
-    <path d="M520 147 L360 180" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowL2)"/>
-
-    <rect x="150" y="181" width="340" height="50" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="320" y="203" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1A1F2B">&#123;'original': ..., 'upper': ..., 'word_count': 4&#125;</text>
-    <text x="320" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#565F70">one dict, keyed by branch name</text>
-
-    <defs>
-      <marker id="arrowL2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 2 — RunnableParallel: the same input fans out to every branch independently, then fans back in as one combined dict.</div>
+<svg viewbox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="46" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="130" x="255" y="10"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" x="320" y="38">"hello world..."</text>
+<path d="M320 56 L120 96" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M320 56 L320 96" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M320 56 L520 96" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#0891B2" fill-opacity="0.10" height="50" rx="8" stroke="#0891B2" stroke-width="1.5" width="160" x="40" y="97"></rect>
+<text fill="#0891B2" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="120" y="119">original</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="120" y="136">RunnablePassthrough()</text>
+<rect fill="#7C3AED" fill-opacity="0.10" height="50" rx="8" stroke="#7C3AED" stroke-width="1.5" width="160" x="240" y="97"></rect>
+<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="320" y="119">upper</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="320" y="136">RunnableLambda(...)</text>
+<rect fill="#EC4899" fill-opacity="0.10" height="50" rx="8" stroke="#EC4899" stroke-width="1.5" width="160" x="440" y="97"></rect>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="520" y="119">word_count</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="520" y="136">RunnableLambda(...)</text>
+<path d="M120 147 L280 180" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M320 147 L320 180" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M520 147 L360 180" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="340" x="150" y="181"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="203">{'original': ..., 'upper': ..., 'word_count': 4}</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10" text-anchor="middle" x="320" y="220">one dict, keyed by branch name</text>
+<defs>
+<marker id="arrowL2" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 2: RunnableParallel: the same input fans out to every branch independently, then fans back in as one combined dict.</div>
 </div>
-<p>Three branches, one input, one dict of results. Two new pieces showed up in that example, worth naming directly:</p>
-<div class="walkthrough"><p class="wt-label">Two new pieces</p><ul><li><strong><code>RunnableLambda</code></strong> wraps an ordinary Python function (even a one-line <code>lambda</code>) so it satisfies the <code>Runnable</code> interface and can sit inside a chain like any other piece. Custom logic, string manipulation, a calculation, a lookup, becomes composable the same way a prompt or a model is.</li><li><strong><code>RunnablePassthrough</code></strong> is the identity function as a <code>Runnable</code>: whatever comes in goes out unchanged. On its own that sounds pointless; it earns its place inside something like <code>RunnableParallel</code>, where you want one branch to carry the original input forward untouched while other branches transform it.</li></ul></div>
-<div class="callout"><strong>Try it yourself:</strong> that example needs no API key at all, so it's worth actually running and then adding a fourth branch, a <code>RunnableLambda</code> that reverses the string, or counts vowels, or anything else. Every branch runs against the same original input independently; watch the returned dict grow a key for each one you add.</div>
-<p>There's a shorthand worth knowing too: a plain Python dict, piped into or out of a <code>Runnable</code>, gets automatically coerced into a <code>RunnableParallel</code>. <code>{"upper": uppercase, "original": RunnablePassthrough()} | next_step</code> works without writing <code>RunnableParallel(...)</code> explicitly; the dict becomes the first step of the resulting sequence. You'll see this shorthand constantly in LangChain code you read elsewhere; it's exactly the same mechanism, just implicit.</p>
+<p>Three branches, one input, one dictionary of results. Two new pieces appeared in that example:</p>
+<ul>
+<li><strong><code>RunnableLambda</code></strong> wraps an ordinary Python function (even a one-line <code>lambda</code>, which is a small function without a name) so that it becomes a <code>Runnable</code> and can sit inside a chain like any other piece. So your own logic, such as changing text, doing a calculation or looking something up, can be joined into chains just like a prompt or a model.</li>
+<li><strong><code>RunnablePassthrough</code></strong> passes its input through unchanged: whatever goes in comes out. On its own, that sounds useless. It becomes useful inside something like <code>RunnableParallel</code>, when you want one branch to carry the original input forward untouched while other branches change it.</li>
+</ul>
+<div class="callout"><strong>Try it yourself:</strong> this example needs no API key, so run it, and then add a fourth branch: a <code>RunnableLambda</code> that reverses the string, or counts the vowels, or anything else you like. Every branch runs on the same original input, separately. Watch the dictionary gain a new key for each branch you add.</div>
+<p>There is also a shortcut you should know. If you pipe a plain Python dictionary into or out of a <code>Runnable</code>, LangChain automatically turns the dictionary into a <code>RunnableParallel</code>. So <code>{"upper": uppercase, "original": RunnablePassthrough()} | next_step</code> works without writing <code>RunnableParallel(...)</code>. You will see this shortcut all the time in LangChain code. It is exactly the same mechanism, just written more briefly.</p>
 <h3 id="the-tidewave-version">The Tidewave version</h3>
-<p>Applied to the actual project: enrich the classifier chain so the output carries both the structured classification <em>and</em> the original message, useful the moment downstream code, a future article's tool call, say, needs to reference what the customer actually wrote, not just the extracted category:</p>
+<p>Now the same idea in the Tidewave project. Let us extend the classifier chain so that its output contains both the structured classification <em>and</em> the original message. This is useful when later code (a tool call in a future article, for example) needs to see what the customer actually wrote, not just the category:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">enriched_chain</span> <span class="o">=</span> <span class="n">RunnableParallel</span><span class="p">(</span>
     <span class="n">original_input</span><span class="o">=</span><span class="n">RunnablePassthrough</span><span class="p">(),</span>
     <span class="n">classification</span><span class="o">=</span><span class="n">classify_template</span> <span class="o">|</span> <span class="n">classifier</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">enriched_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span>
-    <span class="s2">&quot;product&quot;</span><span class="p">:</span> <span class="s2">&quot;Tidewave&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;My card was charged twice this month and I need a refund ASAP.&quot;</span><span class="p">,</span>
+    <span class="s2">"product"</span><span class="p">:</span> <span class="s2">"Tidewave"</span><span class="p">,</span>
+    <span class="s2">"message"</span><span class="p">:</span> <span class="s2">"My card was charged twice this month and I need a refund ASAP."</span><span class="p">,</span>
 <span class="p">})</span>
-<span class="c1"># result[&quot;original_input&quot;] -&gt; the original dict</span>
-<span class="c1"># result[&quot;classification&quot;] -&gt; the TicketClassification object</span></code></pre></div>
-<p><code>RunnablePassthrough()</code> carries the raw input dict forward unchanged in one branch, while <code>classify_template | classifier</code>, itself a full chain, runs in the other. Both are genuinely <code>Runnable</code>, so nesting one chain inside <code>RunnableParallel</code> as a single branch is nothing special, just composition, the same idea applied one level deeper.</p>
+<span class="c1"># result["original_input"] -&gt; the original dict</span>
+<span class="c1"># result["classification"] -&gt; the TicketClassification object</span></code></pre></div>
+<p>In one branch, <code>RunnablePassthrough()</code> carries the input dictionary forward unchanged. In the other branch, <code>classify_template | classifier</code>, itself a full chain, runs as normal. Both are Runnables, so putting a whole chain inside <code>RunnableParallel</code> as one branch is nothing special. It is the same idea, one level deeper.</p>
 <h2 id="batch-the-method-every-chain-already-has"><code>.batch()</code>: the method every chain already has</h2>
-<p>Because all of this rests on the same <code>Runnable</code> interface, <code>.batch()</code> isn't something you add, it's already there, on any chain:</p>
+<p>Because everything here is built on the same <code>Runnable</code> interface, <code>.batch()</code> is not something you add. Every chain already has it:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">double</span> <span class="o">=</span> <span class="n">RunnableLambda</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">double</span><span class="o">.</span><span class="n">batch</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span></code></pre></div>
-<p>Real output: <code>[2, 4, 6]</code>. Swap <code>double</code> for a full <code>template | model</code> chain and <code>.batch()</code> runs multiple inputs for you, instead of writing your own loop around repeated <code>.invoke()</code> calls. It isn't a sequential loop in disguise, either: by default <code>.batch()</code> runs the inputs concurrently on a thread pool, so four slow model calls take roughly as long as one. That's also the thing to watch with a real model: every input is a separate API call hitting your rate limit at once, so for large batches cap it with <code>chain.batch(inputs, config={"max_concurrency": 5})</code>. The same goes for <code>.stream()</code> from Article 5, it's not a special model-only trick, it works on an entire composed chain exactly the same way it worked on a bare model, since a chain is a <code>Runnable</code> too.</p>
+<p>The real output is <code>[2, 4, 6]</code>. Replace <code>double</code> with a full <code>template | model</code> chain, and <code>.batch()</code> runs several inputs for you, so you do not need to write your own loop of <code>.invoke()</code> calls.</p>
+<p>It is not a slow loop in disguise, either. By default, <code>.batch()</code> runs the inputs at the same time (in parallel threads), so four slow model calls take about as long as one. That is also the thing to watch with a real model: each input is a separate API call, and they all hit your rate limit at once. For large batches, set a limit, for example <code>chain.batch(inputs, config={"max_concurrency": 5})</code>, which allows at most five calls at a time.</p>
+<p>The same goes for <code>.stream()</code> from Article 5. It is not a special trick only for models. It works on a whole chain exactly as it worked on a single model, because a chain is a <code>Runnable</code> too.</p>
 <h2 id="where-lcel-stops-being-the-right-tool">Where LCEL stops being the right tool</h2>
-<p>Everything in this article composes in a straight line: input flows through a fixed sequence of steps to an output. That covers a genuine majority of this series, prompts, models, parsers, and (starting in a few articles) retrieval all chain together this way. It starts to strain the moment your logic needs real control flow. Simple routing is possible, <code>RunnableBranch</code>, or a <code>RunnableLambda</code> that returns a different chain depending on its input, but looping back to an earlier step, carrying state across iterations, or pausing partway through for something like human approval is control flow LCEL was never designed to express cleanly. That's what LangGraph exists for, and it's what LangChain's own <code>create_agent</code>, covered in Article 13, is built on underneath. You won't need it until this series gets there; worth knowing now only so you're not tempted to force a branching agent loop through pipe operators later, when a purpose-built tool is the better fit.</p>
+<p>Everything in this article flows in a straight line: the input passes through a fixed series of steps to an output. That covers most of this series: prompts, models, parsers and (starting soon) retrieval all join together this way.</p>
+<p>LCEL starts to struggle when your logic needs real <strong>control flow</strong>, meaning decisions about what to do next. Simple routing is possible, with <code>RunnableBranch</code> or a <code>RunnableLambda</code> that returns a different chain depending on its input. But going back to an earlier step, keeping track of information across many rounds, or pausing in the middle to wait for a person's approval are things LCEL was never designed to express cleanly. That is what LangGraph is for, and it is what LangChain's own <code>create_agent</code>, covered in Article 13, is built on. You will not need it until then. It is worth knowing now only so that you are not tempted later to force a looping agent through pipe operators when a better tool exists.</p>
 <h2 id="what-s-next">What's next</h2>
-<p class="closing">Next up: conversation memory, giving Tidewave's assistant an actual multi-turn history instead of answering each message in isolation. It'll lean on two things you already have: <code>MessagesPlaceholder</code> from Article 6, and the chain composition from this one.</p>
-
-      <nav class="pager" aria-label="Series navigation">
-        <a class="pager-card prev" href="article-06-prompt-templates-structured-output.html">
-          <span class="pager-label">&larr; Previous · Article 6</span>
-          <span class="pager-title">Prompt templates and structured output</span>
-        </a>
-        <a class="pager-card next" href="article-08-conversation-memory.html">
-          <span class="pager-label">Next · Article 8 &rarr;</span>
-          <span class="pager-title">Conversation memory</span>
-        </a>
-      </nav>
-    </article>
-  </div>
+<p class="closing">Next: <strong>conversation memory</strong>, giving Tidewave's assistant a real multi-turn history instead of answering each message on its own. It uses two things you already have: <code>MessagesPlaceholder</code> from Article 6, and the chain-joining from this article.</p><nav aria-label="Series navigation" class="pager"><a class="pager-card prev" href="article-06-prompt-templates-structured-output.html"><span class="pager-label">← Previous · Article 6</span><span class="pager-title">Prompt templates and structured output</span></a><a class="pager-card next" href="article-08-conversation-memory.html"><span class="pager-label">Next · Article 8 →</span><span class="pager-title">Conversation memory</span></a></nav></article>
+</div>
 </main>
-
 <footer class="site-footer">
-  <div class="site-footer-inner">
-    <span class="footer-mark">Learning LangChain</span>
-    <span>A hands-on, 15-part series on LangChain 1.x</span>
-  </div>
+<div class="site-footer-inner">
+<span class="footer-mark">Learning LangChain</span>
+<span>A hands-on, 15-part series on LangChain 1.x</span>
+</div>
 </footer>
-
 <script>
 (function () {
   var bar = document.getElementById('progressBar');
