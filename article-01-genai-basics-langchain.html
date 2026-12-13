@@ -1,673 +1,746 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Generative AI basics, and where LangChain actually fits</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --accent: #3D4FE0;
-  --accent-dim: rgba(61,79,224,0.08);
-  --amber: #A8712E;
-  --amber-dim: rgba(168,113,46,0.09);
-  --bg: #FDFDFB;
-  --surface: #ffffff;
-  --text: #1A1F2B;
-  --text-dim: #565F70;
-  --border: #E6E4DD;
-  --shadow-sm: 0 1px 2px rgba(26,31,43,0.04), 0 1px 1px rgba(26,31,43,0.03);
+  --ink: #14122B;
+  --ink-soft: #5B5A78;
+  --bg: #F7F6FD;
+  --surface: #FFFFFF;
+  --line: #E7E4F5;
+  --violet: #7C3AED;
+  --pink: #EC4899;
+  --orange: #F97316;
+  --cyan: #06B6D4;
+  --green: #10B981;
+  --grad: linear-gradient(115deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
+  --grad-cool: linear-gradient(115deg, #06B6D4, #7C3AED);
+  --shadow: 0 1px 2px rgba(20,18,43,0.05), 0 12px 32px -14px rgba(76,29,149,0.22);
+  --radius: 18px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Lora', serif;
+  background:
+    radial-gradient(900px 600px at 105% 30%, rgba(6,182,212,0.08), transparent 60%),
+    radial-gradient(800px 600px at -10% 70%, rgba(236,72,153,0.07), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
 
 .progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--amber));
-  z-index: 100;
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: var(--grad); z-index: 100;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6);
 }
 
+/* Hero */
 .masthead {
-  background:
-    radial-gradient(900px 420px at 12% -15%, var(--accent-dim), transparent 60%),
-    radial-gradient(700px 360px at 100% -10%, var(--amber-dim), transparent 55%),
-    var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 60px 24px 46px;
+  position: relative; overflow: hidden;
+  background: #120B2E;
+  color: #fff;
+  padding: 76px 24px 120px;
 }
-.masthead-inner { max-width: 760px; margin: 0 auto; }
+.masthead::before {
+  content: ''; position: absolute; inset: -40%;
+  background:
+    radial-gradient(closest-side at 20% 30%, rgba(124,58,237,0.85), transparent),
+    radial-gradient(closest-side at 75% 25%, rgba(236,72,153,0.75), transparent),
+    radial-gradient(closest-side at 60% 85%, rgba(249,115,22,0.55), transparent),
+    radial-gradient(closest-side at 15% 90%, rgba(6,182,212,0.55), transparent);
+  filter: blur(30px);
+}
+.masthead::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.masthead-inner { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; }
 .masthead-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 30px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
 }
 .series-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-dim);
-  border: 1px solid rgba(61,79,224,0.18);
-  border-radius: 999px;
-  padding: 5px 14px 5px 6px;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 6px 16px 6px 6px;
 }
 .series-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px;
-  font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad); color: #fff;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
 }
 .masthead-meta {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  color: var(--text-dim);
+  font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 14px;
 }
 h1 {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(30px, 4.6vw, 44px);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.015em;
-  margin: 0 0 18px;
-  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 5.6vw, 60px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+  margin: 0 0 22px; color: #fff;
+}
+.ornament {
+  width: 84px; height: 6px; border-radius: 6px; margin: 0 0 22px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6, #FB923C);
+  font-size: 0; overflow: hidden;
 }
 .dek {
-  font-family: 'Lora', serif;
-  font-style: italic;
-  font-size: 19px;
-  line-height: 1.55;
-  color: var(--text-dim);
-  max-width: 620px;
-  margin: 0;
+  font-size: 19.5px; line-height: 1.6; font-weight: 400;
+  color: rgba(255,255,255,0.86); max-width: 660px; margin: 0;
 }
 
-.wrap { max-width: 952px; margin: 0 auto; padding: 56px 24px 0; }
-.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
+/* Layout: content card overlaps the hero */
+.wrap { max-width: 1060px; margin: -72px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.layout {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start;
+  background: var(--surface); border-radius: 28px; box-shadow: var(--shadow);
+  padding: 48px 48px 0;
+}
 
-.side-rail { position: sticky; top: 28px; align-self: start; }
-.side-rail-inner { border-left: 1px solid var(--border); padding-left: 20px; }
+.side-rail { position: sticky; top: 24px; align-self: start; }
+.side-rail-inner {
+  background: linear-gradient(180deg, #FAF8FF, #F4F1FE);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 16px 18px;
+}
 .side-rail-label {
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 14px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 12px; padding-left: 8px;
 }
-.toc { display: flex; flex-direction: column; gap: 11px; margin: 0 0 24px; }
+.toc { display: flex; flex-direction: column; gap: 3px; margin: 0 0 4px; }
 .toc a {
-  display: block;
-  font-family: 'Inter', sans-serif;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--text-dim);
-  text-decoration: none;
-  border-left: 2px solid transparent;
-  padding-left: 12px;
-  margin-left: -14px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  display: block; font-size: 13.5px; line-height: 1.4; font-weight: 500;
+  color: var(--ink-soft); text-decoration: none;
+  padding: 7px 10px; border-radius: 10px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.toc a:hover { color: var(--text); }
-.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.side-rail-divider { height: 1px; background: var(--border); margin: 20px 0; }
-.mini-progress-track { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
-.mini-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: 3px; }
-.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+.toc a:hover { background: rgba(124,58,237,0.07); color: var(--ink); }
+.toc a.active {
+  color: #fff; background: var(--grad); font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(236,72,153,0.6);
+}
+.side-rail-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.mini-progress-track { height: 8px; border-radius: 8px; background: #E9E5FA; overflow: hidden; margin: 0 8px 8px; }
+.mini-progress-fill { height: 100%; background: var(--grad); border-radius: 8px; }
+.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); padding-left: 8px; }
 
-.prose { min-width: 0; padding-bottom: 90px; counter-reset: section; }
-
+/* Prose */
+.prose { min-width: 0; padding-bottom: 72px; counter-reset: section; }
+.prose > p:first-of-type { font-size: 20px; line-height: 1.7; color: var(--ink); }
 .prose > p:first-of-type::first-letter {
-  font-family: 'Inter', sans-serif;
-  font-weight: 800;
-  font-size: 3.4em;
-  line-height: 0.85;
-  float: left;
-  margin: 0.03em 0.09em 0 0;
-  color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 3.6em; line-height: 0.85; float: left; margin: 0.04em 0.1em 0 0;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 h2 {
+  --c1: #7C3AED; --c2: #EC4899;
   counter-increment: section;
-  font-family: 'Inter', sans-serif;
-  font-size: 23px;
-  font-weight: 700;
-  margin: 56px 0 18px;
-  color: var(--text);
-  scroll-margin-top: 24px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  margin: 68px 0 20px; color: var(--ink); scroll-margin-top: 24px;
 }
 h2::before {
   content: counter(section, decimal-leading-zero);
-  display: block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  opacity: 0.6;
-  margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-bottom: 14px; border-radius: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 8px 18px -8px var(--c2);
+  display: flex; width: 44px;
 }
+.prose h2:nth-of-type(5n+1) { --c1: #7C3AED; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+2) { --c1: #06B6D4; --c2: #3B82F6; }
+.prose h2:nth-of-type(5n+3) { --c1: #F97316; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+4) { --c1: #10B981; --c2: #06B6D4; }
+.prose h2:nth-of-type(5n+5) { --c1: #F59E0B; --c2: #EF4444; }
 
 p { margin: 0 0 22px; }
-strong { font-weight: 600; color: var(--text); }
+strong { font-weight: 700; color: var(--ink); }
+em { color: inherit; }
 code {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85em;
-  background: var(--accent-dim);
-  color: var(--accent);
-  padding: 0.15em 0.4em;
-  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82em; font-weight: 500;
+  background: #F3EEFF; color: #6D28D9;
+  padding: 0.14em 0.45em; border-radius: 6px;
 }
-ul, ol { padding-left: 26px; margin: 0 0 22px; }
-li { margin-bottom: 10px; }
+ul, ol { padding-left: 26px; margin: 0 0 24px; }
+li { margin-bottom: 12px; padding-left: 6px; }
 
+/* Glossary list (first list) becomes cards */
+.prose > ul.glossary {
+  list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px;
+}
+.prose > ul.glossary > li {
+  margin: 0; padding: 16px 18px; font-size: 15.5px; line-height: 1.6;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  border-top: 4px solid var(--violet);
+}
+.prose > ul.glossary > li:nth-child(5n+2) { border-top-color: var(--pink); }
+.prose > ul.glossary > li:nth-child(5n+3) { border-top-color: var(--orange); }
+.prose > ul.glossary > li:nth-child(5n+4) { border-top-color: var(--cyan); }
+.prose > ul.glossary > li:nth-child(5n+5) { border-top-color: var(--green); }
+.prose > ul.glossary > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.prose > ul.glossary > li strong { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; color: var(--violet); }
+
+/* Other bullet lists: gradient dots */
+.prose > ul > li { position: relative; list-style: none; }
+.prose > ul:not(.glossary) { padding-left: 4px; }
+.prose > ul:not(.glossary) > li { padding-left: 30px; }
+.prose > ul:not(.glossary) > li::before {
+  content: ''; position: absolute; left: 4px; top: 0.62em;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--grad); box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+}
+.prose > ul:not(.glossary) > li:nth-child(even)::before { background: var(--grad-cool); box-shadow: 0 0 0 4px rgba(6,182,212,0.14); }
+
+/* Numbered list (three layers) */
+.prose > ol:not(.roadmap) { list-style: none; padding: 0; counter-reset: olc; }
+.prose > ol:not(.roadmap) > li {
+  counter-increment: olc; position: relative; padding: 4px 0 4px 52px; margin-bottom: 16px;
+}
+.prose > ol:not(.roadmap) > li::before {
+  content: counter(olc); position: absolute; left: 0; top: 2px;
+  width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--grad-cool);
+}
+
+/* Callout */
 .callout {
-  position: relative;
-  background: linear-gradient(135deg, var(--amber-dim), rgba(255,255,255,0));
-  border: 1px solid rgba(168,113,46,0.22);
-  border-left: 4px solid var(--amber);
-  border-radius: 10px;
-  padding: 24px 28px;
-  margin: 40px 0;
-  font-size: 17px;
-  overflow: hidden;
+  position: relative; margin: 48px 0; padding: 28px 30px 26px;
+  border-radius: var(--radius); font-size: 17.5px; color: var(--ink);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 18px 40px -22px rgba(236,72,153,0.55);
 }
 .callout::before {
-  content: '\201C';
-  position: absolute;
-  top: -18px;
-  left: 16px;
-  font-family: 'Lora', serif;
-  font-size: 84px;
-  color: var(--amber);
-  opacity: 0.16;
-  line-height: 1;
+  content: '\26A1'; position: absolute; top: -18px; left: 24px;
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; font-size: 18px;
 }
-.callout strong { color: var(--amber); }
+.callout strong {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
+/* Roadmap */
 .roadmap {
-  list-style: none;
-  position: relative;
-  padding: 6px 0;
-  margin: 10px 0 26px;
+  list-style: none; position: relative; margin: 12px 0 28px; padding: 10px 0;
   counter-reset: step;
 }
 .roadmap::before {
-  content: '';
-  position: absolute;
-  left: 19px;
-  top: 28px;
-  bottom: 28px;
-  width: 2px;
-  background: var(--border);
+  content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, #7C3AED, #EC4899, #F97316, #10B981, #06B6D4);
+  opacity: 0.35;
 }
 .roadmap li {
-  counter-increment: step;
-  position: relative;
-  padding: 9px 0 9px 56px;
-  margin: 0;
-  font-family: 'Inter', sans-serif;
-  font-size: 15px;
-  color: var(--text-dim);
+  --c: #7C3AED;
+  counter-increment: step; position: relative;
+  padding: 10px 0 10px 62px; margin: 0;
+  font-size: 15.5px; font-weight: 500; color: var(--ink-soft);
 }
+.roadmap li:nth-child(5n+2) { --c: #EC4899; }
+.roadmap li:nth-child(5n+3) { --c: #F97316; }
+.roadmap li:nth-child(5n+4) { --c: #10B981; }
+.roadmap li:nth-child(5n+5) { --c: #06B6D4; }
 .roadmap li::before {
   content: counter(step, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  top: 4px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-dim);
+  position: absolute; left: 0; top: 4px; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--c);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--c);
   z-index: 1;
 }
-.roadmap li.current { color: var(--text); font-weight: 600; }
-.roadmap li.current em { color: var(--accent); font-style: normal; }
+.roadmap li.current {
+  color: var(--ink); font-weight: 700;
+  background: linear-gradient(90deg, rgba(124,58,237,0.09), rgba(236,72,153,0.05), transparent);
+  border-radius: 14px;
+}
+.roadmap li.current em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: var(--grad); padding: 2px 10px; border-radius: 999px; margin-left: 6px;
+  vertical-align: 2px;
+}
 .roadmap li.current::before {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-  box-shadow: 0 0 0 5px var(--accent-dim);
+  background: var(--grad); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(236,72,153,0.8);
 }
 
+/* Figures */
 .figure {
-  margin: 44px 0;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 32px 28px 22px;
-  box-shadow: var(--shadow-sm);
+  margin: 48px 0; text-align: center; position: relative;
+  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  border: 1px solid var(--line); border-radius: 22px;
+  padding: 36px 28px 22px; box-shadow: var(--shadow);
+}
+.figure::before {
+  content: ''; position: absolute; top: -1px; left: 28px; right: 28px; height: 4px;
+  border-radius: 0 0 6px 6px; background: var(--grad);
 }
 .figure svg { max-width: 100%; height: auto; }
 .figure-caption {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-dim);
-  text-align: left;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+  text-align: left; margin-top: 20px; padding: 12px 16px;
+  background: #F6F3FF; border-radius: 12px;
 }
 
 .closing {
-  margin-top: 56px;
-  padding-top: 28px;
-  border-top: 1px solid var(--border);
-  font-style: italic;
-  color: var(--text-dim);
+  margin-top: 6px; padding: 24px 26px; border-radius: var(--radius);
+  background: var(--grad-cool); color: #fff; font-size: 17.5px; font-weight: 500;
+  box-shadow: 0 18px 36px -20px rgba(6,182,212,0.8);
 }
 
+/* Pager */
 .pager {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);
+  margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line);
 }
 .pager-card {
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 20px; box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background: var(--grad); border-radius: var(--radius);
+  padding: 20px 24px; color: #fff;
+  box-shadow: 0 16px 34px -18px rgba(236,72,153,0.8);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pager-card:hover { border-color: rgba(61,79,224,0.4); transform: translateY(-1px); }
+.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(124,58,237,0.9); }
 .pager-card.next { text-align: right; }
 .pager-card.next:only-child { grid-column: 2; }
 .pager-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.85);
 }
-.pager-title { font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.pager-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; }
 
-.site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 36px 24px;
-}
+/* Footer */
+.site-footer { margin-top: 64px; background: #120B2E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
+.site-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
 .site-footer-inner {
-  max-width: 952px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  color: var(--text-dim);
+  max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px;
 }
-.footer-mark { font-weight: 600; color: var(--text); }
+.footer-mark {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 40px 36px 0; }
   .side-rail { display: none; }
-  .prose { max-width: 680px; width: 100%; margin: 0 auto; }
+  .prose { max-width: 700px; width: 100%; margin: 0 auto; }
 }
-@media (max-width: 540px) {
-  .masthead { padding: 44px 20px 34px; }
-  .wrap { padding: 40px 20px 0; }
-  .prose > p:first-of-type::first-letter { font-size: 2.6em; }
+@media (max-width: 640px) {
+  .masthead { padding: 52px 20px 100px; }
+  .wrap { padding: 0 12px; }
+  .layout { padding: 30px 20px 0; border-radius: 22px; }
+  h2 { font-size: 24px; }
+  .prose > ul.glossary { grid-template-columns: 1fr; }
+  .prose > p:first-of-type::first-letter { font-size: 2.8em; }
   .pager { grid-template-columns: 1fr; }
   .pager-card.next:only-child { grid-column: 1; }
+}
+
+/* ---------- Components used in Articles 2–15 ---------- */
+
+/* Sub-headings */
+h3 {
+  font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 46px 0 14px; color: var(--ink);
+  scroll-margin-top: 24px; display: flex; align-items: center; gap: 12px;
+}
+h3::before {
+  content: ''; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto;
+  background: var(--grad); transform: rotate(45deg);
+  box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+}
+.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #7D7A9C; position: relative; }
+.toc a.toc-sub::before {
+  content: ''; position: absolute; left: 12px; top: 50%; width: 5px; height: 5px;
+  border-radius: 50%; background: #C4BEE0; transform: translateY(-50%);
+}
+.toc a.toc-sub.active { color: #fff; }
+.toc a.toc-sub.active::before { background: #fff; }
+
+/* Code blocks: dark editor window */
+.code {
+  background: #16122E; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(76,29,149,0.65);
+  border: 1px solid #2A2350;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 10px 16px; background: #1F1A40; border-bottom: 1px solid #2A2350;
+}
+.code-lang {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #A9A3D6;
+}
+.code-lang::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57;
+  box-shadow: 16px 0 0 #FEBC2E, 32px 0 0 #28C840; margin-right: 34px;
+}
+.copy-btn {
+  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+  color: #E9E6FF; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.copy-btn:hover { background: var(--grad); border-color: transparent; }
+.copy-btn.copied { background: #10B981; border-color: transparent; color: #fff; }
+.code pre {
+  margin: 0; padding: 18px 22px 20px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
+  scrollbar-color: #3B3270 transparent;
+}
+.code pre code { background: none; color: #E9E6FF; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
+.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: #F472B6; font-weight: 600; }
+.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: #86EFAC; }
+.code .si { color: #FCD34D; }
+.code .c, .code .c1, .code .cm { color: #8B87B5; font-style: italic; }
+.code .nb, .code .bp, .code .vm { color: #67E8F9; }
+.code .mi, .code .m, .code .mf { color: #FDBA74; }
+.code .nf, .code .nc, .code .ne { color: #C4B5FD; font-weight: 600; }
+.code .nd { color: #FCD34D; }
+.code .nn { color: #F9A8D4; }
+.code .o { color: #F9A8D4; }
+
+/* Line-by-line walkthroughs */
+.walkthrough {
+  position: relative; background: linear-gradient(180deg, #F8F6FF, #FFFFFF);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px 24px 8px 26px; margin: -6px 0 32px; overflow: hidden;
+}
+.walkthrough::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-cool);
+}
+.walkthrough p.wt-label {
+  display: inline-block; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #fff; background: var(--grad-cool); padding: 3px 12px; border-radius: 999px; margin: 0 0 14px;
+}
+.walkthrough ul { padding-left: 4px; }
+.walkthrough li { font-size: 16px; line-height: 1.65; list-style: none; position: relative; padding-left: 22px; }
+.walkthrough li::before {
+  content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px;
+  border-radius: 2px; background: var(--cyan); transform: rotate(45deg);
+}
+
+/* Warning / security notes */
+.note {
+  position: relative; background: linear-gradient(135deg, #FFF1F2, #FFF7ED);
+  border: 1px solid #FECDD3; border-radius: 16px;
+  padding: 20px 24px 6px 64px; margin: 10px 0 32px; font-size: 17px;
+}
+.note::before {
+  content: '!'; position: absolute; left: 18px; top: 20px;
+  width: 30px; height: 30px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #F43F5E, #F97316);
+  box-shadow: 0 8px 16px -8px rgba(244,63,94,0.8);
+}
+.note p.note-label {
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #E11D48; margin: 0 0 6px;
+}
+.note p { margin-bottom: 14px; }
+.note code { background: rgba(255,255,255,0.7); color: #BE123C; }
+
+/* Tables */
+.table-wrap {
+  margin: 28px 0 32px; border: 1px solid var(--line); border-radius: 16px;
+  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; table-layout: fixed; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+thead tr { background: linear-gradient(115deg, #7C3AED, #DB2777); }
+thead th {
+  background: transparent; color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 0;
+}
+thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; background: rgba(255,255,255,0.18); color: #fff; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: #FAF8FF; }
+tbody tr:hover td { background: #F3EEFF; }
+td.row-label { font-weight: 700; color: var(--violet); font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
+td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
+th:first-child, td:first-child { width: 20%; }
+.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
+
+@media (max-width: 640px) {
+  .code pre { font-size: 12.5px; }
+  .code-lang::before { display: none; }
+  table { table-layout: auto; min-width: 560px; }
+  .note { padding-left: 22px; padding-top: 58px; }
 }
 </style>
 </head>
 <body>
 <div class="progress-bar" id="progressBar"></div>
-
 <header class="masthead">
-  <div class="masthead-inner">
-    <div class="masthead-top">
-      <span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
-      <span class="masthead-meta">Article 01 / 15 · ~13 min read</span>
-    </div>
-    <h1>Generative AI basics, and where LangChain actually fits</h1>
-    <p class="dek">A hands-on, 15-part series on building real LLM applications with LangChain 1.x — starting, deliberately, with three articles of raw API calls before the framework enters the picture.</p>
-  </div>
+<div class="masthead-inner">
+<div class="masthead-top">
+<span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
+<span class="masthead-meta">Article 01 / 15 · ~14 min read</span>
+</div>
+<h1>Generative AI basics, and where LangChain actually fits</h1>
+<div class="ornament" aria-hidden="true"></div>
+<p class="dek">A hands-on, 15-part series on building real LLM applications with LangChain 1.x: starting, deliberately, with three articles of raw API calls before the framework enters the picture.</p>
+</div>
 </header>
-
 <main class="wrap">
-  <div class="layout">
-    <aside class="side-rail">
-      <div class="side-rail-inner">
-        <div class="side-rail-label">In this article</div>
-        <nav class="toc" aria-label="Table of contents">
-          <a href="#sec-1">What "generative" means</a>
-          <a href="#sec-2">Why raw models aren't assistants</a>
-          <a href="#sec-3">Why "just call the API" breaks down</a>
-          <a href="#sec-4">What LangChain is</a>
-          <a href="#sec-5">Where it sits in the stack</a>
-          <a href="#sec-6">Why we wait to install it</a>
-          <a href="#sec-7">What we'll build</a>
-        </nav>
-        <div class="side-rail-divider"></div>
-        <div class="side-rail-label">Series progress</div>
-        <div class="mini-progress-track"><div class="mini-progress-fill" style="width:6.7%"></div></div>
-        <div class="mini-progress-text">Article 1 of 15</div>
-      </div>
-    </aside>
-
-    <article class="prose">
-
-      <p>If you've spent any time around AI tools in the last couple of years, you've heard "generative AI" used to mean everything from a chatbot to an image generator to a coding assistant. Before we touch a single line of LangChain code, it's worth being precise about what generative AI actually is, what an LLM is doing when it "thinks," and, most importantly for this series, why a raw API call to a model is rarely enough to build a real application. That gap is exactly what LangChain exists to close. We're going to feel that gap ourselves first, though, by working directly against a couple of provider APIs before we ever install LangChain.</p>
-
-      <p>This article is the only one in the series without code. Think of it as the map before the hike. From Article 2 onward, every article pairs theory with a full hands-on implementation. The next three articles do that at the raw-SDK level: OpenAI, Anthropic, and a couple of other providers, no framework involved. Only once we've felt the rough edges of that firsthand does LangChain enter the series, starting at Article 5.</p>
-
-      <h2 id="sec-1">What "generative" actually means</h2>
-
-      <p>Most of the machine learning that came before the current wave was <strong>discriminative</strong>: given an input, predict a label. Is this email spam or not spam? Will this customer churn? Is this a cat or a dog? The model draws a boundary between categories that already exist in the data.</p>
-
-      <p>A <strong>generative</strong> model does something different: it learns the underlying patterns in data well enough to produce new data that resembles what it was trained on. A generative image model doesn't classify a photo; it produces one. A generative language model works the same way: instead of labeling a sentence, it produces the next sentence, word by word, and the one after that, until it has generated an answer, a poem, or a block of code that didn't exist before you asked for it.</p>
-
-      <p>Large Language Models (LLMs) are the generative models this series cares about. At a mechanical level, an LLM does one thing repeatedly: given a sequence of tokens (roughly, word-pieces), it predicts the probability distribution over what token comes next. Sample from that distribution, append the result, repeat. Everything an LLM appears to do (reasoning, summarizing, writing code, holding a conversation) emerges from that one repeated act, trained on enormous amounts of text.</p>
-
-      <p>Worth sitting with for a second, since it explains something you'll run into constantly once you start building: "predict what comes next" is really the same shape of problem as a spam filter deciding spam-or-not, just with tens of thousands of possible answers, the model's whole vocabulary, instead of two. At every step the model produces a probability for every single one of those tokens, and generating text means sampling from that distribution rather than always grabbing the single most likely token. That sampling step is exactly where the fourth property below, non-deterministic, actually comes from: ask the same question twice, and a different token can get drawn at some step along the way, and everything generated after that point can cascade into a visibly different answer.</p>
-
-      <div class="figure">
-        <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="20" width="600" height="42" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="320" y="46" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#1A1F2B">"The cat sat on the ___"</text>
-
-          <path d="M320 62 L320 84" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowT1)"/>
-          <text x="400" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">a probability over every possible next token</text>
-
-          <rect x="60" y="90" width="200" height="26" rx="4" fill="#3D4FE0" fill-opacity="0.75"/>
-          <text x="70" y="107" font-family="Inter, sans-serif" font-size="11.5" fill="#ffffff" font-weight="600">mat</text>
-          <text x="270" y="107" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1F2B">62%</text>
-
-          <rect x="60" y="122" width="90" height="26" rx="4" fill="#3D4FE0" fill-opacity="0.45"/>
-          <text x="70" y="139" font-family="Inter, sans-serif" font-size="11.5" fill="#ffffff" font-weight="600">chair</text>
-          <text x="270" y="139" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1F2B">18%</text>
-
-          <rect x="60" y="154" width="65" height="26" rx="4" fill="#3D4FE0" fill-opacity="0.30"/>
-          <text x="70" y="171" font-family="Inter, sans-serif" font-size="11.5" fill="#ffffff" font-weight="600">floor</text>
-          <text x="270" y="171" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1F2B">12%</text>
-
-          <rect x="60" y="186" width="14" height="26" rx="4" fill="#3D4FE0" fill-opacity="0.15"/>
-          <text x="90" y="203" font-family="Inter, sans-serif" font-size="11" fill="#565F70">moon, ...50,000 more</text>
-          <text x="270" y="203" font-family="JetBrains Mono, monospace" font-size="11" fill="#565F70">0.3%, ...</text>
-
-          <path d="M340 130 L400 130" stroke="#A8712E" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowT2)"/>
-          <text x="490" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#A8712E" font-weight="700">sample from this,</text>
-          <text x="490" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#A8712E" font-weight="700">don't always pick #1</text>
-          <text x="490" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">this is where "non-deterministic"</text>
-          <text x="490" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">actually comes from</text>
-
-          <text x="320" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#1A1F2B">Same input, two runs: <tspan font-family="JetBrains Mono, monospace" fill="#3D4FE0">"...the mat."</tspan> and <tspan font-family="JetBrains Mono, monospace" fill="#3D4FE0">"...the chair."</tspan> are both genuine draws.</text>
-
-          <defs>
-            <marker id="arrowT1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-            </marker>
-            <marker id="arrowT2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#A8712E"/>
-            </marker>
-          </defs>
-        </svg>
-        <div class="figure-caption">Fig. 1 — "Predict the next token" is a classification problem over the whole vocabulary. Sampling instead of always taking the top answer is the entire mechanism behind a model giving you a different answer the second time.</div>
-      </div>
-
-      <p>A few properties of that mechanism matter a lot once you start building with LLMs, so they're worth naming now:</p>
-
-      <ul>
-        <li><strong>They only see what's in the context window.</strong> An LLM has no persistent memory of your previous conversations unless you explicitly put that history back into the prompt each time. This single fact is the reason "memory" needs to be engineered: it isn't automatic.</li>
-        <li><strong>They don't know anything past their training cutoff, and they don't know your private data at all.</strong> A model can't answer questions about your company's internal documents, yesterday's news, or a database it was never shown. This is the reason retrieval exists.</li>
-        <li><strong>They can't take actions on their own.</strong> An LLM can describe how to check an order status; it cannot actually call your order API. This is the reason tools exist.</li>
-        <li><strong>They are non-deterministic and occasionally wrong.</strong> The same prompt can produce different outputs, and a confident-sounding answer isn't necessarily a correct one. This is the reason structured output, validation, and observability matter.</li>
-      </ul>
-
-      <p>Hold onto those four points. Every major piece of LangChain we'll cover in this series exists to address one of them.</p>
-
-      <h2 id="sec-2">Why a raw model doesn't behave like an assistant on its own</h2>
-
-      <p>That next-token mechanism explains generation, but it doesn't yet explain why typing a question into Claude or ChatGPT gets you a helpful, on-topic answer instead of the model just rambling onward in whatever direction the text statistically continues. That's not a free property of next-token prediction. It's the result of a second, separate stage of training layered on top of it.</p>
-
-      <p>The first stage, pretraining, is exactly the mechanism above: feed the model an enormous amount of ordinary text, books, articles, code, forum posts, and have it learn to predict the next token, over and over, across trillions of tokens. Nothing about this stage tells the model what a question or an instruction is supposed to receive in return, it has only learned what tends to follow what. Ask a purely pretrained model to finish the sentence "Dear Hiring Manager," and it won't stop to consider whether you wanted a complete cover letter or just wanted to see what one typically opens with, it'll simply keep generating the most statistically likely continuation, because continuing text plausibly is the only thing this stage ever trained it to do.</p>
-
-      <p>Getting from that to something that reliably follows instructions takes a second stage, usually called instruction tuning: continuing to train the same model, now specifically on curated examples pairing an instruction with the response a helpful assistant should give. The major labs, Anthropic, OpenAI, Google DeepMind, all also add a further alignment pass on top of that, commonly involving human feedback about which of several candidate responses people actually prefer, pushing the model toward answers that are useful and appropriately careful, not merely fluent. By the time you're calling a model like <code>claude-sonnet-5</code> or <code>gpt-5.5</code>, both stages have already happened behind the API. Worth knowing they're separate, though, since it explains something that matters throughout this series: a model's raw language ability and its tendency to actually follow your specific instructions were shaped by two different training phases, which is part of why prompt structure (Article 6 onward) genuinely changes behavior instead of being a cosmetic nicety.</p>
-
-      <div class="figure">
-        <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="20" width="220" height="50" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="130" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1A1F2B">Books, articles, code,</text>
-          <text x="130" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1A1F2B">forum posts, trillions of tokens</text>
-
-          <path d="M240 45 L276 45" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowP1)"/>
-
-          <rect x="280" y="20" width="160" height="50" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-          <text x="360" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#3D4FE0">Pretraining</text>
-          <text x="360" y="56" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#565F70">learn "what follows what"</text>
-
-          <path d="M440 45 L476 45" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowP1)"/>
-
-          <rect x="480" y="20" width="140" height="50" rx="8" fill="#ffffff" stroke="#A8712E" stroke-width="1.5"/>
-          <text x="550" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#A8712E">a fluent</text>
-          <text x="550" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#A8712E">text-completer</text>
-
-          <text x="550" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">not yet an assistant</text>
-
-          <path d="M550 100 L550 122" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowP1)"/>
-
-          <rect x="20" y="123" width="260" height="50" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="150" y="145" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1A1F2B">Curated instruction → response pairs,</text>
-          <text x="150" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1A1F2B">plus human feedback on preferred answers</text>
-
-          <path d="M280 148 L316 148" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowP1)"/>
-
-          <rect x="320" y="123" width="160" height="50" rx="8" fill="#1E8A72" fill-opacity="0.12" stroke="#1E8A72" stroke-width="1.5"/>
-          <text x="400" y="143" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1E8A72">Instruction tuning</text>
-          <text x="400" y="159" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#565F70">+ alignment</text>
-
-          <path d="M480 148 L516 148" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowP1)"/>
-
-          <rect x="520" y="123" width="100" height="50" rx="8" fill="#ffffff" stroke="#1E8A72" stroke-width="2"/>
-          <text x="570" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#1E8A72">claude-sonnet-5</text>
-
-          <text x="320" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70" font-style="italic">by the time you call the API, both stages already happened</text>
-
-          <defs>
-            <marker id="arrowP1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-            </marker>
-          </defs>
-        </svg>
-        <div class="figure-caption">Fig. 2 — Two separate training stages, not one. The first teaches the model language and facts; the second teaches it to actually behave like an assistant.</div>
-      </div>
-
-      <p>This same picture gives the fourth property from above, occasionally wrong, an actual mechanism instead of just a label. Pretraining never included any signal for what's true versus merely plausible-sounding text, the model only ever learned what tends to follow what. Confident, fluent text is simply what most human-written text looks like, accurate or not, so that's the style the model learned to produce regardless of whether a specific claim inside it happens to hold up. That's the real mechanism behind what gets called hallucination: not the model lying or guessing the way a person would, but generating something statistically plausible with no built-in way to check the plausible thing against the true thing. It's also exactly why handing a model the relevant facts directly in its prompt (Article 9 onward, once retrieval enters the series) works far more reliably than hoping it recalls those facts correctly from training: text sitting in the context window is something the model can directly read, while whatever it "knows" from training is a statistical residue it's reconstructing on the fly, and reconstruction is precisely where hallucination creeps in.</p>
-
-      <h2 id="sec-3">Why "just call the API" stops working quickly</h2>
-
-      <p>Calling an LLM provider's API directly is genuinely simple: send some text, get some text back. For a single question-answer interaction, you don't need a framework at all. A few lines with the provider's own SDK will do.</p>
-
-      <p>The trouble starts as soon as you try to build something that resembles a real application instead of a demo. A few examples of what that looks like in practice:</p>
-
-      <ul>
-        <li>You want the model to answer questions using your company's documentation, not just its training data. Now you need to load documents, split them into chunks, turn them into a searchable form, retrieve the relevant ones, and stuff them into the prompt on every single question.</li>
-        <li>You want a chatbot that remembers what the user said three messages ago. Now you need to store, trim, and re-inject conversation history on every call, without silently blowing past the model's context limit.</li>
-        <li>You want the model's output to reliably be a JSON object your backend can parse, not "Sure! Here's the JSON you asked for:" followed by three backticks and some prose. Now you need parsing, validation, and retry logic.</li>
-        <li>You want the assistant to actually check an order status or send an email, not just describe how you'd do it. Now you need to define callable tools, get the model to request the right one with the right arguments, execute it, and feed the result back in.</li>
-        <li>You want to swap from one model provider to another (for cost, latency, or reliability) without rewriting your application logic. Now you need an abstraction layer that isn't tied to one provider's SDK shape.</li>
-        <li>You want to actually know why a chain of five LLM calls produced a bad answer on step three. Now you need tracing.</li>
-      </ul>
-
-      <p>None of these problems is hard in isolation. What's hard is that real applications need several of them at once, glued together reliably, and that glue code is almost identical from one project to the next. That repetition (prompt formatting, chaining calls, retrieval, memory, tool-calling, parsing, provider-switching) is precisely the shared plumbing that LangChain provides as reusable, composable building blocks, so you write your application's actual logic instead of reinventing this scaffolding every time.</p>
-
-      <h2 id="sec-4">What LangChain is</h2>
-
-      <p>LangChain is an open-source framework, originally created by Harrison Chase in late 2022, for building applications on top of LLMs. It reached a stable 1.0 release in October 2025, after several years of rapid, and at times messy, iteration as the field itself was still figuring out what "building with LLMs" should even look like.</p>
-
-      <p>As of 2026, the LangChain ecosystem is really a small family of related projects rather than one monolithic library, and it's worth knowing the pieces apart:</p>
-
-      <ul>
-        <li><strong><code>langchain-core</code></strong>: the foundational abstractions, including the <code>Runnable</code> interface, prompt templates, message types, and output parsers. Everything else builds on this.</li>
-        <li><strong><code>langchain</code></strong>: the main package with higher-level components, like retrievers and agent construction, that combine core abstractions into useful patterns.</li>
-        <li><strong>Provider integration packages</strong> (<code>langchain-openai</code>, <code>langchain-anthropic</code>, and dozens more): thin, standardized wrappers around each model provider's actual API, so your code talks to one consistent interface regardless of which provider is underneath.</li>
-        <li><strong>LangGraph</strong>: a separate framework, built on the same core abstractions, for orchestrating stateful, multi-step, and cyclical workflows that a linear chain can't express. Modern LangChain agents are built on top of LangGraph's runtime, even when you're using LangChain's higher-level agent API.</li>
-        <li><strong>LangSmith</strong>: a hosted observability and evaluation product for tracing, debugging, and testing anything built with LangChain or LangGraph.</li>
-      </ul>
-
-      <div class="figure">
-        <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="180" width="600" height="90" rx="10" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-          <text x="320" y="212" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#3D4FE0">langchain-core</text>
-          <text x="320" y="234" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70">Runnable interface · prompt templates · message types · output parsers</text>
-          <text x="320" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70" font-style="italic">the foundation everything else builds on</text>
-
-          <line x1="120" y1="180" x2="120" y2="128" stroke="#B9B6AB" stroke-width="1.5"/>
-          <line x1="320" y1="180" x2="320" y2="128" stroke="#B9B6AB" stroke-width="1.5"/>
-          <line x1="520" y1="180" x2="520" y2="128" stroke="#B9B6AB" stroke-width="1.5"/>
-
-          <rect x="30" y="60" width="180" height="68" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="120" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">langchain</text>
-          <text x="120" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70">retrievers,</text>
-          <text x="120" y="120" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70">agent construction</text>
-
-          <rect x="230" y="60" width="180" height="68" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="320" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Provider packages</text>
-          <text x="320" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70">langchain-openai,</text>
-          <text x="320" y="120" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70">langchain-anthropic...</text>
-
-          <rect x="430" y="60" width="180" height="68" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="520" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">LangGraph</text>
-          <text x="520" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70">stateful, cyclical</text>
-          <text x="520" y="120" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#565F70">agent workflows</text>
-
-          <rect x="10" y="18" width="620" height="252" rx="12" fill="none" stroke="#A8712E" stroke-width="1.5" stroke-dasharray="5,4"/>
-          <text x="320" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#A8712E">LangSmith — tracing &amp; observability across all of it</text>
-        </svg>
-        <div class="figure-caption">Fig. 3 — The LangChain ecosystem: langchain-core is the shared foundation; langchain, provider packages, and LangGraph build on it; LangSmith observes everything.</div>
-      </div>
-
-      <p>This series focuses on <code>langchain-core</code> and <code>langchain</code>, the orchestration and application-building layer. We'll touch LangGraph only implicitly, in the article on agents, since LangChain's current agent-building API runs on it under the hood. We'll touch LangSmith briefly too, because tracing is genuinely useful the moment your chains have more than one step. But going deep on LangGraph itself is a different, follow-on series. Building complex branching and multi-agent workflows is a large enough topic that it deserves its own space, not a rushed final chapter here.</p>
-
-      <h2 id="sec-5">Where LangChain sits in the stack</h2>
-
-      <p>It helps to picture three layers:</p>
-
-      <div class="figure">
-        <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
-          <rect x="80" y="20" width="480" height="66" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="320" y="48" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1A1F2B">Application layer</text>
-          <text x="320" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70">Support chatbot · Docs Q&amp;A · Coding assistant</text>
-
-          <path d="M320 86 L320 106" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-          <rect x="50" y="107" width="540" height="70" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-          <text x="320" y="136" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#3D4FE0">Orchestration layer — LangChain</text>
-          <text x="320" y="157" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70">Prompts · Chains · Retrieval · Memory · Tools · Parsing</text>
-
-          <path d="M320 177 L320 197" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-          <rect x="80" y="198" width="480" height="66" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-          <text x="320" y="226" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1A1F2B">Model layer</text>
-          <text x="320" y="246" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70">OpenAI · Anthropic · Open-source models</text>
-
-          <defs>
-            <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-            </marker>
-          </defs>
-        </svg>
-        <div class="figure-caption">Fig. 4 — LangChain sits between the raw model and your application, handling the orchestration in between.</div>
-      </div>
-
-      <ol>
-        <li><strong>The model layer</strong>: the LLM providers themselves (OpenAI, Anthropic, open-source models via Ollama, and so on). This layer is just "text in, text out" (or increasingly, "text and tool-calls out").</li>
-        <li><strong>The orchestration layer</strong>: this is where LangChain lives. It doesn't replace the model; it sits above it, handling prompt construction, chaining multiple calls together, retrieval, memory, tool invocation, and structured parsing, all through a consistent interface regardless of which model is underneath.</li>
-        <li><strong>The application layer</strong>: the actual product you're building, like a support chatbot, a document Q&amp;A tool, or a coding assistant. This is what your users see, and it's built out of the orchestration layer's pieces.</li>
-      </ol>
-
-      <div class="callout">
-        <strong>The honest, non-hype take:</strong> LangChain in 2026 is plumbing, not magic. It won't make a weak prompt smart or a bad retrieval strategy work. What it does is remove the repetitive scaffolding (the parsing, the chaining, the provider-specific quirks) so that the code you write is about your application's actual logic rather than boilerplate. For a single one-off script that calls a model once, you may not need it at all. For anything with multiple steps, external data, conversation state, or tool use, it earns its place quickly.
-      </div>
-
-      <h2 id="sec-6">Why we're not installing LangChain yet</h2>
-
-      <p>It would be easy to go straight from "here's what LangChain is" into installing it and never look back. That's a disservice, for one specific reason: the value of a framework only becomes obvious once you've felt the problem it solves with your own hands. If the very first LLM code you ever write is already wrapped in LangChain's abstractions, you become fluent in LangChain's opinions about how to structure things without ever knowing what those opinions replaced. That becomes a real problem the moment something breaks and the framework is standing between you and the actual API response.</p>
-
-      <p>So the next three articles stay entirely below the framework line. We'll call the OpenAI and Anthropic APIs directly, feel exactly how much repetitive glue code piles up the moment you try to support more than one provider, and spend a full article on the generation parameters (temperature, top-p, and the rest) that every framework eventually just passes through to the underlying API anyway. By the time LangChain shows up in Article 5, every abstraction it introduces will be answering a problem you've already run into yourself, rather than one you're taking on faith.</p>
-
-      <h2 id="sec-7">What this series will actually build</h2>
-
-      <p>From Article 5 onward, once LangChain enters the picture, everything builds toward one continuous project: an AI assistant for a fictional SaaS product's documentation and support. Across the series, that one assistant will grow from a plain single-turn chatbot into something that remembers conversations, answers questions by retrieving real documentation, calls tools to check things like order status, and finally acts as a proper agent that decides for itself when to search docs versus when to use a tool.</p>
-
-      <p>The roadmap:</p>
-
-      <ol class="roadmap">
-        <li class="current">Generative AI basics and where LangChain fits <em>(this article)</em></li>
-        <li>Your first LLM calls: OpenAI and Anthropic, no framework yet</li>
-        <li>The multi-provider landscape — Gemini, other providers, and a unified interface</li>
-        <li>Tuning generation — temperature, top-p, and the other parameters</li>
-        <li>Setup, and talking to models through LangChain's unified interface</li>
-        <li>Prompt templates and structured output</li>
-        <li>LCEL — the pipe-operator pattern used to compose everything</li>
-        <li>Conversation memory</li>
-        <li>Document loaders and text splitting</li>
-        <li>Embeddings and vector stores</li>
-        <li>Retrievers and a full RAG pipeline</li>
-        <li>Tools and tool calling</li>
-        <li>Agents, built with <code>create_agent</code></li>
-        <li>Observability with LangSmith</li>
-        <li>Capstone — the whole assistant, end to end</li>
-      </ol>
-
-      <p class="closing">Next up: making your first raw API calls to OpenAI and Anthropic directly. No framework yet, just the SDKs and the message format that's become the industry standard.</p>
-
-      <nav class="pager" aria-label="Series navigation">
-        <a class="pager-card next" href="article-02-openai-anthropic-raw-sdks.html">
-          <span class="pager-label">Next · Article 2 &rarr;</span>
-          <span class="pager-title">Your first LLM calls: OpenAI and Anthropic, no framework yet</span>
-        </a>
-      </nav>
-
-    </article>
-  </div>
+<div class="layout">
+<aside class="side-rail">
+<div class="side-rail-inner">
+<div class="side-rail-label">In this article</div>
+<nav aria-label="Table of contents" class="toc"><a class="toc-main" href="#a-few-words-you-will-see-often">A few words you will see often</a><a class="toc-main" href="#what-generative-actually-means">What "generative" actually means</a><a class="toc-main" href="#why-a-raw-model-doesn-t-behave-like-an-assistant-on-its-own">Why a raw model doesn't behave like an assistant on its own</a><a class="toc-main" href="#why-just-call-the-api-stops-working-quickly">Why "just call the API" stops working quickly</a><a class="toc-main" href="#what-langchain-is">What LangChain is</a><a class="toc-main" href="#where-langchain-sits-in-the-stack">Where LangChain sits in the stack</a><a class="toc-main" href="#why-we-re-not-installing-langchain-yet">Why we're not installing LangChain yet</a><a class="toc-main" href="#what-this-series-will-actually-build">What this series will actually build</a><a class="toc-main" href="#what-s-next">What's next</a></nav>
+<div class="side-rail-divider"></div>
+<div class="side-rail-label">Series progress</div>
+<div class="mini-progress-track"><div class="mini-progress-fill" style="width:6.7%"></div></div>
+<div class="mini-progress-text">Article 1 of 15</div>
+</div>
+</aside>
+<article class="prose"><p>You have probably heard the words "generative AI" used for many things: a chatbot, an image generator, a coding assistant. Before we write any LangChain code, we need to be clear about three things. What is generative AI? What does a large language model (LLM) actually do when it answers you? And why is one simple call to a model not enough to build a real application? LangChain exists to fill that last gap. But we will feel the gap ourselves first, by calling the model providers directly, before we install LangChain.</p>
+<p>This is the only article in the series without code. Think of it as the map you look at before a long walk. From Article 2 onwards, every article explains the idea first and then builds it with real code. Articles 2, 3 and 4 use each provider's own library, with no framework. LangChain arrives in Article 5, after you have seen the problems it solves.</p>
+<h2 id="a-few-words-you-will-see-often">A few words you will see often</h2>
+<p>Here are some terms this series uses all the time. Each one gets a short, plain meaning here, so you are never stuck on a word.</p>
+<ul class="glossary">
+<li><strong>Model provider</strong>: a company that runs LLMs and lets you use them over the internet, such as OpenAI (the GPT models), Anthropic (the Claude models) and Google (the Gemini models).</li>
+<li><strong>API</strong>: an "application programming interface". It is a door that lets your program send a request to another program and get an answer back. When we "call a model", our code sends text to the provider's API and receives text back.</li>
+<li><strong>SDK</strong>: a "software development kit". It is a Python library, made by the provider, that makes calling its API easier. For example, <code>pip install openai</code> gives you OpenAI's SDK.</li>
+<li><strong>Framework</strong>: a larger library that gives you ready-made building blocks and a standard way to fit them together. LangChain is a framework.</li>
+<li><strong>Token</strong>: the small piece of text a model reads and writes. A token is often part of a word. For example, "unbelievable" might be split into "un", "believ" and "able". Providers count, limit and charge by tokens.</li>
+<li><strong>Prompt</strong>: the text you send to the model, including any instructions.</li>
+<li><strong>Context window</strong>: the maximum number of tokens a model can look at in one request. Your prompt and the model's answer must both fit inside it.</li>
+</ul>
+<h2 id="what-generative-actually-means">What "generative" actually means</h2>
+<p>Most machine learning before the current wave was <strong>discriminative</strong>. A discriminative model looks at an input and chooses a label. Is this email spam or not spam? Will this customer leave? Is this a picture of a cat or a dog? The model learns a boundary between groups that already exist in the data.</p>
+<p>A <strong>generative</strong> model does something different. It learns the patterns in its training data so well that it can produce <em>new</em> data that looks similar. A generative image model does not label a photo; it makes one. A generative language model does not label a sentence; it writes the next sentence, piece by piece, until it has produced an answer, a poem or some code that did not exist before you asked.</p>
+<p>Large language models are the generative models this series is about. Inside, an LLM does one simple thing again and again. It reads a sequence of tokens and works out how likely each possible next token is. It then picks one token, adds it to the end of the text, and repeats. Everything an LLM seems to do, such as reasoning, summarising, writing code or holding a conversation, comes from this one repeated step, learned from a huge amount of text.</p>
+<div class="figure">
+<svg viewbox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="42" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="600" x="20" y="20"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle" x="320" y="46">"The cat sat on the ___"</text>
+<path d="M320 62 L320 84" marker-end="url(#arrowT1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="400" y="76">a probability over every possible next token</text>
+<rect fill="#7C3AED" fill-opacity="0.75" height="26" rx="4" width="200" x="60" y="90"></rect>
+<text fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" x="70" y="107">mat</text>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" x="270" y="107">62%</text>
+<rect fill="#7C3AED" fill-opacity="0.45" height="26" rx="4" width="90" x="60" y="122"></rect>
+<text fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" x="70" y="139">chair</text>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" x="270" y="139">18%</text>
+<rect fill="#7C3AED" fill-opacity="0.30" height="26" rx="4" width="65" x="60" y="154"></rect>
+<text fill="#ffffff" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" x="70" y="171">floor</text>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" x="270" y="171">12%</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="26" rx="4" width="14" x="60" y="186"></rect>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" x="90" y="203">moon, ...50,000 more</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="11" x="270" y="203">0.3%, ...</text>
+<path d="M340 130 L400 130" marker-end="url(#arrowT2)" stroke="#EC4899" stroke-dasharray="4,3" stroke-width="1.5"></path>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="490" y="112">sample from this,</text>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="490" y="128">don't always pick #1</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="490" y="150">this is where "non-deterministic"</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="490" y="165">actually comes from</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="12" text-anchor="middle" x="320" y="240">Same input, two runs: <tspan fill="#7C3AED" font-family="JetBrains Mono, monospace">"...the mat."</tspan> and <tspan fill="#7C3AED" font-family="JetBrains Mono, monospace">"...the chair."</tspan> are both genuine draws.</text>
+<defs>
+<marker id="arrowT1" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+<marker id="arrowT2" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#EC4899"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 1: "Predict the next token" is a classification problem over the whole vocabulary. Sampling instead of always taking the top answer is the entire mechanism behind a model giving you a different answer the second time.</div>
+</div>
+<p>Here is a useful way to see it. Predicting the next token is a classification problem, just like a spam filter. A spam filter chooses between two answers: spam or not spam. An LLM chooses between tens of thousands of answers: every token in its vocabulary. At each step it gives every token a probability, a number that says how likely it is. Then it <em>samples</em> from those probabilities. Sampling means it usually picks a likely token, but not always the most likely one. This is important, because it explains the fourth property in the list below. If you ask the same question twice, a different token may be picked at some step. Every token after that point can then change too, so the two answers can look quite different.</p>
+<p>Four properties of this mechanism matter a lot when you build with LLMs, so let us name them now:</p>
+<ul>
+<li><strong>A model only sees what is in its context window.</strong> It has no memory of your earlier conversations. If you want it to remember, your code must send the earlier messages again with every new request. This is why "memory" is something you have to build. It does not happen by itself.</li>
+<li><strong>A model knows nothing after its training cutoff, and nothing about your private data.</strong> The training cutoff is the date when its training data ends. A model cannot answer questions about your company's internal documents, yesterday's news, or a database it has never seen. This is why <em>retrieval</em> exists: looking up the right information and giving it to the model.</li>
+<li><strong>A model cannot take actions by itself.</strong> It can describe how to check a customer's subscription, but it cannot call your billing system. This is why <em>tools</em> exist.</li>
+<li><strong>A model is non-deterministic and sometimes wrong.</strong> Non-deterministic means the same prompt can give different answers. And an answer that sounds confident is not always correct. This is why structured output, checking (validation) and observability (seeing what happened inside your app) matter.</li>
+</ul>
+<p>Remember these four points. Every major part of LangChain in this series exists to deal with one of them.</p>
+<h2 id="why-a-raw-model-doesn-t-behave-like-an-assistant-on-its-own">Why a raw model doesn't behave like an assistant on its own</h2>
+<p>The next-token mechanism explains how a model produces text. But it does not explain why ChatGPT or Claude gives you a helpful answer to your question, instead of just writing whatever text is most likely to come next. That helpful behaviour does not come free with next-token prediction. It comes from a second, separate stage of training.</p>
+<p>The first stage is called <strong>pretraining</strong>. This is the mechanism described above. The model reads a huge amount of ordinary text, such as books, articles, code and forum posts, and learns to predict the next token. It does this across trillions of tokens. Nothing in this stage teaches the model what a good answer to a question looks like. It only learns which words tend to follow which. For example, if you give a pretrained-only model the words "Dear Hiring Manager," it will not ask whether you wanted a full cover letter. It will simply keep writing the most likely next words, because continuing text is the only thing it has learned to do.</p>
+<div class="figure">
+<svg viewbox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="220" x="20" y="20"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="130" y="42">Books, articles, code,</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="130" y="58">forum posts, trillions of tokens</text>
+<path d="M240 45 L276 45" marker-end="url(#arrowP1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#7C3AED" fill-opacity="0.10" height="50" rx="8" stroke="#7C3AED" stroke-width="1.5" width="160" x="280" y="20"></rect>
+<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="360" y="40">Pretraining</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10" text-anchor="middle" x="360" y="56">learn "what follows what"</text>
+<path d="M440 45 L476 45" marker-end="url(#arrowP1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="50" rx="8" stroke="#EC4899" stroke-width="1.5" width="140" x="480" y="20"></rect>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="550" y="42">a fluent</text>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="550" y="58">text-completer</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="550" y="90">not yet an assistant</text>
+<path d="M550 100 L550 122" marker-end="url(#arrowP1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="260" x="20" y="123"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="150" y="145">Curated instruction → response pairs,</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="150" y="161">plus human feedback on preferred answers</text>
+<path d="M280 148 L316 148" marker-end="url(#arrowP1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#0891B2" fill-opacity="0.12" height="50" rx="8" stroke="#0891B2" stroke-width="1.5" width="160" x="320" y="123"></rect>
+<text fill="#0891B2" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" x="400" y="143">Instruction tuning</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10" text-anchor="middle" x="400" y="159">+ alignment</text>
+<path d="M480 148 L516 148" marker-end="url(#arrowP1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="50" rx="8" stroke="#0891B2" stroke-width="2" width="100" x="520" y="123"></rect>
+<text fill="#0891B2" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="570" y="152">claude-sonnet-5</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" font-style="italic" text-anchor="middle" x="320" y="200">by the time you call the API, both stages already happened</text>
+<defs>
+<marker id="arrowP1" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 2: Two separate training stages, not one. The first teaches the model language and facts; the second teaches it to actually behave like an assistant.</div>
+</div>
+<p>To turn this text-completer into something that follows instructions, the model goes through a second stage, usually called <strong>instruction tuning</strong>. The same model is trained further on carefully chosen examples. Each example pairs an instruction with the answer a helpful assistant should give. The big labs, such as Anthropic, OpenAI and Google DeepMind, then add an <strong>alignment</strong> step. In this step, people compare several possible answers and say which one they prefer, and the model is trained to give more answers like the preferred ones. The goal is answers that are useful and careful, not just fluent. When you call a model such as <code>claude-sonnet-5</code> or <code>gpt-5.5</code> through an API, both stages have already happened.</p>
+<p>It is still worth knowing that these are two different stages. A model's general language skill comes mostly from pretraining. Its habit of following <em>your</em> instructions comes mostly from instruction tuning. That is one reason why the way you structure a prompt (Article 6 onwards) really changes the model's behaviour. It is not just decoration.</p>
+<p>The same picture also explains <em>why</em> models are sometimes wrong. During pretraining, nothing tells the model which text is true and which text only sounds true. Most human writing sounds confident, whether it is correct or not, so the model learns to write in a confident style. When a model produces something that sounds right but is false, people call it a <strong>hallucination</strong>. The model is not lying the way a person might. It is producing likely-sounding text, with no built-in way to check it against the facts.</p>
+<p>This is also why giving the model the right facts inside the prompt works much better than hoping it remembers them. You will do exactly this from Article 9 onwards, when retrieval enters the series. Text in the context window is something the model can read directly. What it "knows" from training is more like a blurry memory that it rebuilds each time, and that rebuilding is where hallucinations creep in.</p>
+<h2 id="why-just-call-the-api-stops-working-quickly">Why "just call the API" stops working quickly</h2>
+<p>Calling a provider's API directly is simple: you send some text and get some text back. For one question and one answer, you do not need a framework at all. A few lines of code with the provider's SDK are enough.</p>
+<p>The trouble starts when you try to build a real application instead of a demo. Here are some examples of what happens:</p>
+<ul>
+<li>You want the model to answer questions from your company's documentation, not just from its training. Now you must load the documents, cut them into smaller pieces, make them searchable, find the right pieces for each question, and add them to the prompt every time.</li>
+<li>You want a chatbot that remembers what the user said three messages ago. Now you must store the conversation, shorten it when it gets too long, and send it again with every request, without going over the context window.</li>
+<li>You want the model's answer to be JSON that your code can read, not "Sure! Here's the JSON you asked for:" followed by extra text. Now you need parsing (reading the answer into data), checking, and retrying when it goes wrong.</li>
+<li>You want the assistant to actually check something, such as a customer's subscription, not just describe how. Now you must define tools, let the model ask for the right tool with the right inputs, run the tool, and send the result back to the model.</li>
+<li>You want to switch from one provider to another, for lower cost, more speed or better reliability, without rewriting your app. Now you need a common layer that does not depend on one provider's SDK.</li>
+<li>You want to know <em>why</em> a chain of five model calls gave a bad answer at step three. Now you need tracing: a record of every step.</li>
+</ul>
+<p>None of these problems is hard on its own. The hard part is that real applications need several of them at once, joined together reliably. And this joining code, often called "glue code", is almost the same in every project. LangChain provides these shared pieces (prompt formatting, chaining calls, retrieval, memory, tool calling, parsing and switching providers) as ready-made building blocks. You can then spend your time on your application's own logic.</p>
+<h2 id="what-langchain-is">What LangChain is</h2>
+<p>LangChain is an open-source framework for building applications with LLMs. Harrison Chase created it in late 2022. It reached a stable version 1.0 in October 2025, after several years of fast and sometimes messy change, while the whole field was still learning how to build with LLMs. At the time of writing (December 2026), the latest version is 1.6, and the 1.x versions keep the same core ideas you will learn here.</p>
+<p>Today, LangChain is a small family of related projects, not one big library. It helps to know the parts:</p>
+<ul>
+<li><strong><code>langchain-core</code></strong>: the foundation. It contains the basic building blocks, such as the <code>Runnable</code> interface (Article 7), prompt templates, message types and output parsers. Everything else is built on it.</li>
+<li><strong><code>langchain</code></strong>: the main package. It has higher-level parts, such as retrievers and the function that builds agents.</li>
+<li><strong>Provider packages</strong> (<code>langchain-openai</code>, <code>langchain-anthropic</code>, <code>langchain-google-genai</code> and many more): thin wrappers around each provider's API. They let your code use one standard interface, whichever provider is underneath.</li>
+<li><strong>LangGraph</strong>: a separate framework, built on the same core, for workflows with many steps, saved state and loops, which a simple straight-line chain cannot express. LangChain's agents run on LangGraph underneath, even when you only use LangChain's simpler agent function.</li>
+<li><strong>LangSmith</strong>: an online service for tracing, debugging and testing anything built with LangChain or LangGraph.</li>
+</ul>
+<div class="figure">
+<svg viewbox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#7C3AED" fill-opacity="0.10" height="90" rx="10" stroke="#7C3AED" stroke-width="1.5" width="600" x="20" y="180"></rect>
+<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="15" font-weight="700" text-anchor="middle" x="320" y="212">langchain-core</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" text-anchor="middle" x="320" y="234">Runnable interface · prompt templates · message types · output parsers</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" font-style="italic" text-anchor="middle" x="320" y="254">the foundation everything else builds on</text>
+<line stroke="#C4BEE0" stroke-width="1.5" x1="120" x2="120" y1="180" y2="128"></line>
+<line stroke="#C4BEE0" stroke-width="1.5" x1="320" x2="320" y1="180" y2="128"></line>
+<line stroke="#C4BEE0" stroke-width="1.5" x1="520" x2="520" y1="180" y2="128"></line>
+<rect fill="#ffffff" height="68" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="180" x="30" y="60"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="120" y="88">langchain</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="120" y="106">retrievers,</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="120" y="120">agent construction</text>
+<rect fill="#ffffff" height="68" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="180" x="230" y="60"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="320" y="88">Provider packages</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="320" y="106">langchain-openai,</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="320" y="120">langchain-anthropic...</text>
+<rect fill="#ffffff" height="68" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="180" x="430" y="60"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="520" y="88">LangGraph</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="520" y="106">stateful, cyclical</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="520" y="120">agent workflows</text>
+<rect fill="none" height="252" rx="12" stroke="#EC4899" stroke-dasharray="5,4" stroke-width="1.5" width="620" x="10" y="18"></rect>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle" x="320" y="38">LangSmith: tracing &amp; observability across all of it</text>
+</svg>
+<div class="figure-caption">Fig. 3: The LangChain ecosystem: langchain-core is the shared foundation; langchain, provider packages, and LangGraph build on it; LangSmith observes everything.</div>
+</div>
+<p>This series focuses on <code>langchain-core</code> and <code>langchain</code>, the layer you use to build applications. You will meet LangGraph only lightly, in Article 13 on agents. LangChain's agent function runs on LangGraph, and Article 13 is also where you see how an agent remembers a conversation. You will also use LangSmith in Article 14, because tracing becomes useful as soon as your app has more than one step. Going deep into LangGraph, with complex branching and teams of agents, is a big topic of its own, so it belongs in a separate series.</p>
+<h2 id="where-langchain-sits-in-the-stack">Where LangChain sits in the stack</h2>
+<p>It helps to picture three layers:</p>
+<div class="figure">
+<svg viewbox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="66" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="480" x="80" y="20"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="320" y="48">Application layer</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle" x="320" y="68">Support chatbot · Docs Q&amp;A · Coding assistant</text>
+<path d="M320 86 L320 106" marker-end="url(#arrow)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#7C3AED" fill-opacity="0.10" height="70" rx="8" stroke="#7C3AED" stroke-width="1.5" width="540" x="50" y="107"></rect>
+<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="320" y="136">Orchestration layer: LangChain</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle" x="320" y="157">Prompts · Chains · Retrieval · Memory · Tools · Parsing</text>
+<path d="M320 177 L320 197" marker-end="url(#arrow)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="66" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="480" x="80" y="198"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="320" y="226">Model layer</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle" x="320" y="246">OpenAI · Anthropic · Open-source models</text>
+<defs>
+<marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 4: LangChain sits between the raw model and your application, handling the orchestration in between.</div>
+</div>
+<ol>
+<li><strong>The model layer</strong>: the model providers themselves (OpenAI, Anthropic, Google, and open-source models that you can run on your own computer with a tool such as Ollama). This layer is simply "text in, text out", or more and more often, "text in, text and tool requests out".</li>
+<li><strong>The orchestration layer</strong>: this is where LangChain lives. Orchestration means organising many steps so they work together. LangChain does not replace the model. It sits above it and handles building prompts, chaining calls, retrieval, memory, tool use and parsing, with the same interface whichever model is underneath.</li>
+<li><strong>The application layer</strong>: the product you are building, such as a support chatbot, a document question-and-answer tool or a coding assistant. This is what your users see, and it is built from the orchestration layer's pieces.</li>
+</ol>
+<div class="callout"><strong>The honest, no-hype view:</strong> LangChain is plumbing, not magic. It will not make a weak prompt smart, and it will not fix a bad retrieval strategy. What it does is remove repeated setup code (the parsing, the chaining, each provider's small differences), so your code is about your application and not about boilerplate. For a one-off script that calls a model once, you may not need it at all. For anything with several steps, outside data, conversation history or tools, it quickly proves its worth.</div>
+<h2 id="why-we-re-not-installing-langchain-yet">Why we're not installing LangChain yet</h2>
+<p>It would be easy to install LangChain right now and never look back. But that would hurt your learning in one specific way. You only really understand the value of a framework after you have felt the problem it solves. If the first LLM code you ever write is already wrapped in LangChain, you will learn LangChain's way of doing things without knowing what it replaced. That becomes a real problem when something breaks, because the framework then stands between you and the real API response.</p>
+<p>So Articles 2, 3 and 4 stay below the framework. You will call the OpenAI and Anthropic APIs directly, and see how much repeated glue code appears as soon as you support more than one provider. Then you will spend a full article on the generation parameters, such as temperature and top-p, which every framework simply passes on to the provider's API anyway. When LangChain arrives in Article 5, every part of it will answer a problem you have already met yourself.</p>
+<h2 id="what-this-series-will-actually-build">What this series will actually build</h2>
+<p>From Article 5 onwards, all the code builds one project: an AI assistant for <strong>Tidewave</strong>, a made-up software company. Tidewave sells a project-management and team-collaboration app on monthly subscription plans. Across the series, the assistant grows step by step. It starts as a simple one-question chatbot. Then it learns to remember conversations, to answer questions by searching Tidewave's real help documents, and to use a tool to check a customer's subscription. Finally, it becomes an agent: an assistant that decides by itself when to search the documents and when to use a tool.</p>
+<p>The roadmap:</p>
+<ol class="roadmap">
+<li class="current">Generative AI basics, and where LangChain actually fits <em>(this article)</em></li>
+<li>Your first LLM calls: OpenAI and Anthropic, no framework yet</li>
+<li>The multi-provider landscape: Gemini, other providers, and a unified interface</li>
+<li>Tuning generation: temperature, top-p, and the other parameters</li>
+<li>Setup, and talking to models through LangChain's unified interface</li>
+<li>Prompt templates and structured output</li>
+<li>LCEL: the pipe-operator pattern used to compose everything</li>
+<li>Conversation memory</li>
+<li>Document loaders and text splitting</li>
+<li>Embeddings and vector stores</li>
+<li>Retrievers and a full RAG pipeline</li>
+<li>Tools and tool calling</li>
+<li>Agents with <code>create_agent</code></li>
+<li>Observability with LangSmith</li>
+<li>Capstone: the whole assistant, end to end</li>
+</ol>
+<h2 id="what-s-next">What's next</h2>
+<p class="closing">In Article 2, you will make your first real API calls to OpenAI and Anthropic, with no framework yet. You will use only their SDKs and the message format that almost every provider now follows.</p><nav aria-label="Series navigation" class="pager"><a class="pager-card next" href="article-02-openai-anthropic-raw-sdks.html"><span class="pager-label">Next · Article 2 →</span><span class="pager-title">Your first LLM calls: OpenAI and Anthropic, no framework yet</span></a></nav></article>
+</div>
 </main>
-
 <footer class="site-footer">
-  <div class="site-footer-inner">
-    <span class="footer-mark">Learning LangChain</span>
-    <span>A hands-on, 15-part series on LangChain 1.x</span>
-  </div>
+<div class="site-footer-inner">
+<span class="footer-mark">Learning LangChain</span>
+<span>A hands-on, 15-part series on LangChain 1.x</span>
+</div>
 </footer>
-
 <script>
 (function () {
   var bar = document.getElementById('progressBar');
