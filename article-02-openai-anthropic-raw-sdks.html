@@ -1,423 +1,656 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Your first LLM calls: OpenAI and Anthropic, no framework yet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --accent: #3D4FE0;
-  --accent-dim: rgba(61,79,224,0.08);
-  --amber: #A8712E;
-  --amber-dim: rgba(168,113,46,0.09);
-  --teal: #1E8A72;
-  --bg: #FDFDFB;
-  --surface: #ffffff;
-  --code-bg: #F7F6F2;
-  --text: #1A1F2B;
-  --text-dim: #565F70;
-  --border: #E6E4DD;
-  --shadow-sm: 0 1px 2px rgba(26,31,43,0.04), 0 1px 1px rgba(26,31,43,0.03);
+  --ink: #14122B;
+  --ink-soft: #5B5A78;
+  --bg: #F7F6FD;
+  --surface: #FFFFFF;
+  --line: #E7E4F5;
+  --violet: #7C3AED;
+  --pink: #EC4899;
+  --orange: #F97316;
+  --cyan: #06B6D4;
+  --green: #10B981;
+  --grad: linear-gradient(115deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
+  --grad-cool: linear-gradient(115deg, #06B6D4, #7C3AED);
+  --shadow: 0 1px 2px rgba(20,18,43,0.05), 0 12px 32px -14px rgba(76,29,149,0.22);
+  --radius: 18px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Lora', serif;
+  background:
+    radial-gradient(900px 600px at 105% 30%, rgba(6,182,212,0.08), transparent 60%),
+    radial-gradient(800px 600px at -10% 70%, rgba(236,72,153,0.07), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
 
 .progress-bar {
-  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--amber));
-  z-index: 100;
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: var(--grad); z-index: 100;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6);
 }
 
+/* Hero */
 .masthead {
-  background:
-    radial-gradient(900px 420px at 12% -15%, var(--accent-dim), transparent 60%),
-    radial-gradient(700px 360px at 100% -10%, var(--amber-dim), transparent 55%),
-    var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 60px 24px 46px;
+  position: relative; overflow: hidden;
+  background: #120B2E;
+  color: #fff;
+  padding: 76px 24px 120px;
 }
-.masthead-inner { max-width: 760px; margin: 0 auto; }
+.masthead::before {
+  content: ''; position: absolute; inset: -40%;
+  background:
+    radial-gradient(closest-side at 20% 30%, rgba(124,58,237,0.85), transparent),
+    radial-gradient(closest-side at 75% 25%, rgba(236,72,153,0.75), transparent),
+    radial-gradient(closest-side at 60% 85%, rgba(249,115,22,0.55), transparent),
+    radial-gradient(closest-side at 15% 90%, rgba(6,182,212,0.55), transparent);
+  filter: blur(30px);
+}
+.masthead::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.masthead-inner { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; }
 .masthead-top {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
 }
 .series-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent);
-  background: var(--accent-dim); border: 1px solid rgba(61,79,224,0.18);
-  border-radius: 999px; padding: 5px 14px 5px 6px;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 6px 16px 6px 6px;
 }
 .series-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--accent); color: #fff;
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad); color: #fff;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
 }
-.masthead-meta { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim); }
+.masthead-meta {
+  font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 14px;
+}
 h1 {
-  font-family: 'Inter', sans-serif; font-size: clamp(30px, 4.6vw, 44px); font-weight: 800;
-  line-height: 1.14; letter-spacing: -0.015em; margin: 0 0 18px; color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 5.6vw, 60px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+  margin: 0 0 22px; color: #fff;
+}
+.ornament {
+  width: 84px; height: 6px; border-radius: 6px; margin: 0 0 22px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6, #FB923C);
+  font-size: 0; overflow: hidden;
 }
 .dek {
-  font-family: 'Lora', serif; font-style: italic; font-size: 19px; line-height: 1.55;
-  color: var(--text-dim); max-width: 640px; margin: 0;
+  font-size: 19.5px; line-height: 1.6; font-weight: 400;
+  color: rgba(255,255,255,0.86); max-width: 660px; margin: 0;
 }
 
-.wrap { max-width: 952px; margin: 0 auto; padding: 56px 24px 0; }
-.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
+/* Layout: content card overlaps the hero */
+.wrap { max-width: 1060px; margin: -72px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.layout {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start;
+  background: var(--surface); border-radius: 28px; box-shadow: var(--shadow);
+  padding: 48px 48px 0;
+}
 
-.side-rail { position: sticky; top: 28px; align-self: start; }
-.side-rail-inner { border-left: 1px solid var(--border); padding-left: 20px; }
+.side-rail { position: sticky; top: 24px; align-self: start; }
+.side-rail-inner {
+  background: linear-gradient(180deg, #FAF8FF, #F4F1FE);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 16px 18px;
+}
 .side-rail-label {
-  font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 12px; padding-left: 8px;
 }
-.toc { display: flex; flex-direction: column; gap: 9px; margin: 0 0 24px; }
+.toc { display: flex; flex-direction: column; gap: 3px; margin: 0 0 4px; }
 .toc a {
-  display: block; font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.4;
-  color: var(--text-dim); text-decoration: none;
-  border-left: 2px solid transparent; padding-left: 12px; margin-left: -14px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  display: block; font-size: 13.5px; line-height: 1.4; font-weight: 500;
+  color: var(--ink-soft); text-decoration: none;
+  padding: 7px 10px; border-radius: 10px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.toc a.toc-sub { font-size: 12.5px; padding-left: 24px; color: #7A8190; }
-.toc a:hover { color: var(--text); }
-.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.side-rail-divider { height: 1px; background: var(--border); margin: 20px 0; }
-.mini-progress-track { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
-.mini-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: 3px; }
-.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+.toc a:hover { background: rgba(124,58,237,0.07); color: var(--ink); }
+.toc a.active {
+  color: #fff; background: var(--grad); font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(236,72,153,0.6);
+}
+.side-rail-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.mini-progress-track { height: 8px; border-radius: 8px; background: #E9E5FA; overflow: hidden; margin: 0 8px 8px; }
+.mini-progress-fill { height: 100%; background: var(--grad); border-radius: 8px; }
+.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); padding-left: 8px; }
 
-.prose { min-width: 0; padding-bottom: 90px; counter-reset: section; }
+/* Prose */
+.prose { min-width: 0; padding-bottom: 72px; counter-reset: section; }
+.prose > p:first-of-type { font-size: 20px; line-height: 1.7; color: var(--ink); }
 .prose > p:first-of-type::first-letter {
-  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 3.4em; line-height: 0.85;
-  float: left; margin: 0.03em 0.09em 0 0; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 3.6em; line-height: 0.85; float: left; margin: 0.04em 0.1em 0 0;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 h2 {
+  --c1: #7C3AED; --c2: #EC4899;
   counter-increment: section;
-  font-family: 'Inter', sans-serif; font-size: 23px; font-weight: 700;
-  margin: 56px 0 18px; color: var(--text); scroll-margin-top: 24px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  margin: 68px 0 20px; color: var(--ink); scroll-margin-top: 24px;
 }
 h2::before {
   content: counter(section, decimal-leading-zero);
-  display: block; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 500;
-  letter-spacing: 0.1em; color: var(--accent); opacity: 0.6; margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-bottom: 14px; border-radius: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 8px 18px -8px var(--c2);
+  display: flex; width: 44px;
 }
-h3 {
-  font-family: 'Inter', sans-serif; font-size: 18.5px; font-weight: 700;
-  margin: 42px 0 14px; color: var(--text); scroll-margin-top: 24px;
-  display: flex; align-items: center; gap: 10px;
-}
-h3::before {
-  content: ''; width: 14px; height: 2px; border-radius: 2px;
-  background: var(--amber); flex: 0 0 auto;
-}
+.prose h2:nth-of-type(5n+1) { --c1: #7C3AED; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+2) { --c1: #06B6D4; --c2: #3B82F6; }
+.prose h2:nth-of-type(5n+3) { --c1: #F97316; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+4) { --c1: #10B981; --c2: #06B6D4; }
+.prose h2:nth-of-type(5n+5) { --c1: #F59E0B; --c2: #EF4444; }
 
 p { margin: 0 0 22px; }
-strong { font-weight: 600; color: var(--text); }
-em { color: var(--text-dim); }
+strong { font-weight: 700; color: var(--ink); }
+em { color: inherit; }
 code {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.84em;
-  background: var(--accent-dim); color: var(--accent);
-  padding: 0.12em 0.38em; border-radius: 4px; overflow-wrap: anywhere;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82em; font-weight: 500;
+  background: #F3EEFF; color: #6D28D9;
+  padding: 0.14em 0.45em; border-radius: 6px;
 }
-ul, ol { padding-left: 26px; margin: 0 0 22px; }
-li { margin-bottom: 10px; }
+ul, ol { padding-left: 26px; margin: 0 0 24px; }
+li { margin-bottom: 12px; padding-left: 6px; }
 
-/* Code blocks */
-.code {
-  background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
-  margin: 8px 0 26px; overflow: hidden; box-shadow: var(--shadow-sm);
+/* Glossary list (first list) becomes cards */
+.prose > ul.glossary {
+  list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px;
 }
-.code-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #FBFAF7, #F3F2EC);
+.prose > ul.glossary > li {
+  margin: 0; padding: 16px 18px; font-size: 15.5px; line-height: 1.6;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  border-top: 4px solid var(--violet);
 }
-.code-lang {
-  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500;
-  letter-spacing: 0.04em; color: var(--text-dim);
-}
-.copy-btn {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
-  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 6px; padding: 3px 10px; cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.copy-btn:hover { color: var(--accent); border-color: rgba(61,79,224,0.35); }
-.copy-btn.copied { color: var(--teal); border-color: rgba(30,138,114,0.4); }
-.code pre {
-  margin: 0; padding: 16px 20px 18px; overflow-x: auto;
-  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.65;
-}
-.code pre code {
-  background: none; color: var(--text); padding: 0; border-radius: 0;
-  font-size: inherit; line-height: inherit;
-}
-.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: var(--accent); font-weight: 600; }
-.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: var(--amber); }
-.code .c, .code .c1, .code .cm { color: #8A8F9C; font-style: italic; }
-.code .nb, .code .bp { color: var(--teal); }
-.code .mi, .code .m, .code .mf { color: #B0415A; }
+.prose > ul.glossary > li:nth-child(5n+2) { border-top-color: var(--pink); }
+.prose > ul.glossary > li:nth-child(5n+3) { border-top-color: var(--orange); }
+.prose > ul.glossary > li:nth-child(5n+4) { border-top-color: var(--cyan); }
+.prose > ul.glossary > li:nth-child(5n+5) { border-top-color: var(--green); }
+.prose > ul.glossary > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.prose > ul.glossary > li strong { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; color: var(--violet); }
 
-/* Line-by-line walkthroughs */
-.walkthrough {
-  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
-  border-radius: 10px; padding: 18px 24px 6px; margin: 0 0 30px; box-shadow: var(--shadow-sm);
+/* Other bullet lists: gradient dots */
+.prose > ul > li { position: relative; list-style: none; }
+.prose > ul:not(.glossary) { padding-left: 4px; }
+.prose > ul:not(.glossary) > li { padding-left: 30px; }
+.prose > ul:not(.glossary) > li::before {
+  content: ''; position: absolute; left: 4px; top: 0.62em;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--grad); box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
 }
-.walkthrough p.wt-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 12px;
+.prose > ul:not(.glossary) > li:nth-child(even)::before { background: var(--grad-cool); box-shadow: 0 0 0 4px rgba(6,182,212,0.14); }
+
+/* Numbered list (three layers) */
+.prose > ol:not(.roadmap) { list-style: none; padding: 0; counter-reset: olc; }
+.prose > ol:not(.roadmap) > li {
+  counter-increment: olc; position: relative; padding: 4px 0 4px 52px; margin-bottom: 16px;
 }
-.walkthrough ul { padding-left: 20px; }
-.walkthrough li { font-size: 16.5px; line-height: 1.65; }
+.prose > ol:not(.roadmap) > li::before {
+  content: counter(olc); position: absolute; left: 0; top: 2px;
+  width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--grad-cool);
+}
 
 /* Callout */
 .callout {
-  position: relative;
-  background: linear-gradient(135deg, var(--amber-dim), rgba(255,255,255,0));
-  border: 1px solid rgba(168,113,46,0.22); border-left: 4px solid var(--amber);
-  border-radius: 10px; padding: 24px 28px; margin: 40px 0; font-size: 17px; overflow: hidden;
+  position: relative; margin: 48px 0; padding: 28px 30px 26px;
+  border-radius: var(--radius); font-size: 17.5px; color: var(--ink);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 18px 40px -22px rgba(236,72,153,0.55);
 }
 .callout::before {
-  content: '\201C'; position: absolute; top: -18px; left: 16px;
-  font-family: 'Lora', serif; font-size: 84px; color: var(--amber); opacity: 0.16; line-height: 1;
+  content: '\26A1'; position: absolute; top: -18px; left: 24px;
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; font-size: 18px;
 }
-.callout strong { color: var(--amber); }
+.callout strong {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
-/* Comparison table */
-.table-wrap {
-  margin: 28px 0 30px; border: 1px solid var(--border); border-radius: 12px;
-  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow-sm);
+/* Roadmap */
+.roadmap {
+  list-style: none; position: relative; margin: 12px 0 28px; padding: 10px 0;
+  counter-reset: step;
 }
-table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; }
-th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
-thead th {
-  background: #F6F5F0; font-weight: 700; color: var(--text-dim); font-size: 11.5px;
-  text-transform: uppercase; letter-spacing: 0.06em;
+.roadmap::before {
+  content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, #7C3AED, #EC4899, #F97316, #10B981, #06B6D4);
+  opacity: 0.35;
 }
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:nth-child(even) td { background: #FCFCFA; }
-td.row-label { font-weight: 600; color: var(--text); }
-td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
-table { table-layout: fixed; }
-th:first-child, td:first-child { width: 20%; }
+.roadmap li {
+  --c: #7C3AED;
+  counter-increment: step; position: relative;
+  padding: 10px 0 10px 62px; margin: 0;
+  font-size: 15.5px; font-weight: 500; color: var(--ink-soft);
+}
+.roadmap li:nth-child(5n+2) { --c: #EC4899; }
+.roadmap li:nth-child(5n+3) { --c: #F97316; }
+.roadmap li:nth-child(5n+4) { --c: #10B981; }
+.roadmap li:nth-child(5n+5) { --c: #06B6D4; }
+.roadmap li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute; left: 0; top: 4px; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--c);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--c);
+  z-index: 1;
+}
+.roadmap li.current {
+  color: var(--ink); font-weight: 700;
+  background: linear-gradient(90deg, rgba(124,58,237,0.09), rgba(236,72,153,0.05), transparent);
+  border-radius: 14px;
+}
+.roadmap li.current em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: var(--grad); padding: 2px 10px; border-radius: 999px; margin-left: 6px;
+  vertical-align: 2px;
+}
+.roadmap li.current::before {
+  background: var(--grad); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(236,72,153,0.8);
+}
 
 /* Figures */
 .figure {
-  margin: 44px 0; text-align: center; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 32px 28px 22px; box-shadow: var(--shadow-sm);
+  margin: 48px 0; text-align: center; position: relative;
+  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  border: 1px solid var(--line); border-radius: 22px;
+  padding: 36px 28px 22px; box-shadow: var(--shadow);
+}
+.figure::before {
+  content: ''; position: absolute; top: -1px; left: 28px; right: 28px; height: 4px;
+  border-radius: 0 0 6px 6px; background: var(--grad);
 }
 .figure svg { max-width: 100%; height: auto; }
 .figure-caption {
-  font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; color: var(--text-dim);
-  text-align: left; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+  text-align: left; margin-top: 20px; padding: 12px 16px;
+  background: #F6F3FF; border-radius: 12px;
 }
 
 .closing {
-  margin-top: 8px; font-style: italic; color: var(--text-dim);
+  margin-top: 6px; padding: 24px 26px; border-radius: var(--radius);
+  background: var(--grad-cool); color: #fff; font-size: 17.5px; font-weight: 500;
+  box-shadow: 0 18px 36px -20px rgba(6,182,212,0.8);
 }
 
-/* Previous / next */
+/* Pager */
 .pager {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border);
+  margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line);
 }
 .pager-card {
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 20px; box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background: var(--grad); border-radius: var(--radius);
+  padding: 20px 24px; color: #fff;
+  box-shadow: 0 16px 34px -18px rgba(236,72,153,0.8);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pager-card:hover { border-color: rgba(61,79,224,0.4); transform: translateY(-1px); }
+.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(124,58,237,0.9); }
 .pager-card.next { text-align: right; }
 .pager-card.next:only-child { grid-column: 2; }
 .pager-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.85);
 }
-.pager-title { font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.pager-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; }
 
-.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 36px 24px; }
+/* Footer */
+.site-footer { margin-top: 64px; background: #120B2E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
+.site-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
 .site-footer-inner {
-  max-width: 952px; margin: 0 auto; display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim);
+  max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px;
 }
-.footer-mark { font-weight: 600; color: var(--text); }
+.footer-mark {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 40px 36px 0; }
   .side-rail { display: none; }
-  .prose { max-width: 680px; width: 100%; margin: 0 auto; }
+  .prose { max-width: 700px; width: 100%; margin: 0 auto; }
 }
-@media (max-width: 540px) {
-  .masthead { padding: 44px 20px 34px; }
-  .wrap { padding: 40px 20px 0; }
-  .prose > p:first-of-type::first-letter { font-size: 2.6em; }
+@media (max-width: 640px) {
+  .masthead { padding: 52px 20px 100px; }
+  .wrap { padding: 0 12px; }
+  .layout { padding: 30px 20px 0; border-radius: 22px; }
+  h2 { font-size: 24px; }
+  .prose > ul.glossary { grid-template-columns: 1fr; }
+  .prose > p:first-of-type::first-letter { font-size: 2.8em; }
   .pager { grid-template-columns: 1fr; }
   .pager-card.next:only-child { grid-column: 1; }
-  .code pre { font-size: 12.5px; }
-  table { table-layout: auto; min-width: 560px; }
 }
 
+/* ---------- Components used in Articles 2–15 ---------- */
+
+/* Sub-headings */
+h3 {
+  font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 46px 0 14px; color: var(--ink);
+  scroll-margin-top: 24px; display: flex; align-items: center; gap: 12px;
+}
+h3::before {
+  content: ''; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto;
+  background: var(--grad); transform: rotate(45deg);
+  box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+}
+.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #7D7A9C; position: relative; }
+.toc a.toc-sub::before {
+  content: ''; position: absolute; left: 12px; top: 50%; width: 5px; height: 5px;
+  border-radius: 50%; background: #C4BEE0; transform: translateY(-50%);
+}
+.toc a.toc-sub.active { color: #fff; }
+.toc a.toc-sub.active::before { background: #fff; }
+
+/* Code blocks: dark editor window */
+.code {
+  background: #16122E; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(76,29,149,0.65);
+  border: 1px solid #2A2350;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 10px 16px; background: #1F1A40; border-bottom: 1px solid #2A2350;
+}
+.code-lang {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #A9A3D6;
+}
+.code-lang::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57;
+  box-shadow: 16px 0 0 #FEBC2E, 32px 0 0 #28C840; margin-right: 34px;
+}
+.copy-btn {
+  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+  color: #E9E6FF; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.copy-btn:hover { background: var(--grad); border-color: transparent; }
+.copy-btn.copied { background: #10B981; border-color: transparent; color: #fff; }
+.code pre {
+  margin: 0; padding: 18px 22px 20px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
+  scrollbar-color: #3B3270 transparent;
+}
+.code pre code { background: none; color: #E9E6FF; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
+.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: #F472B6; font-weight: 600; }
+.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: #86EFAC; }
+.code .si { color: #FCD34D; }
+.code .c, .code .c1, .code .cm { color: #8B87B5; font-style: italic; }
+.code .nb, .code .bp, .code .vm { color: #67E8F9; }
+.code .mi, .code .m, .code .mf { color: #FDBA74; }
+.code .nf, .code .nc, .code .ne { color: #C4B5FD; font-weight: 600; }
+.code .nd { color: #FCD34D; }
+.code .nn { color: #F9A8D4; }
+.code .o { color: #F9A8D4; }
+
+/* Line-by-line walkthroughs */
+.walkthrough {
+  position: relative; background: linear-gradient(180deg, #F8F6FF, #FFFFFF);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px 24px 8px 26px; margin: -6px 0 32px; overflow: hidden;
+}
+.walkthrough::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-cool);
+}
+.walkthrough p.wt-label {
+  display: inline-block; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #fff; background: var(--grad-cool); padding: 3px 12px; border-radius: 999px; margin: 0 0 14px;
+}
+.walkthrough ul { padding-left: 4px; }
+.walkthrough li { font-size: 16px; line-height: 1.65; list-style: none; position: relative; padding-left: 22px; }
+.walkthrough li::before {
+  content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px;
+  border-radius: 2px; background: var(--cyan); transform: rotate(45deg);
+}
+
+/* Warning / security notes */
+.note {
+  position: relative; background: linear-gradient(135deg, #FFF1F2, #FFF7ED);
+  border: 1px solid #FECDD3; border-radius: 16px;
+  padding: 20px 24px 6px 64px; margin: 10px 0 32px; font-size: 17px;
+}
+.note::before {
+  content: '!'; position: absolute; left: 18px; top: 20px;
+  width: 30px; height: 30px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #F43F5E, #F97316);
+  box-shadow: 0 8px 16px -8px rgba(244,63,94,0.8);
+}
+.note p.note-label {
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #E11D48; margin: 0 0 6px;
+}
+.note p { margin-bottom: 14px; }
+.note code { background: rgba(255,255,255,0.7); color: #BE123C; }
+
+/* Tables */
+.table-wrap {
+  margin: 28px 0 32px; border: 1px solid var(--line); border-radius: 16px;
+  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; table-layout: fixed; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+thead tr { background: linear-gradient(115deg, #7C3AED, #DB2777); }
+thead th {
+  background: transparent; color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 0;
+}
+thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; background: rgba(255,255,255,0.18); color: #fff; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: #FAF8FF; }
+tbody tr:hover td { background: #F3EEFF; }
+td.row-label { font-weight: 700; color: var(--violet); font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
+td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
+th:first-child, td:first-child { width: 20%; }
+.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
+
+@media (max-width: 640px) {
+  .code pre { font-size: 12.5px; }
+  .code-lang::before { display: none; }
+  table { table-layout: auto; min-width: 560px; }
+  .note { padding-left: 22px; padding-top: 58px; }
+}
 </style>
 </head>
 <body>
 <div class="progress-bar" id="progressBar"></div>
-
 <header class="masthead">
-  <div class="masthead-inner">
-    <div class="masthead-top">
-      <span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
-      <span class="masthead-meta">Article 02 / 15 · ~15 min read</span>
-    </div>
-    <h1>Your first LLM calls: OpenAI and Anthropic, no framework yet</h1>
-    <p class="dek">The first of three articles below the framework line: calling OpenAI and Anthropic with nothing but their own SDKs, and building the conversation loop every chat product quietly runs on.</p>
-  </div>
+<div class="masthead-inner">
+<div class="masthead-top">
+<span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
+<span class="masthead-meta">Article 02 / 15 · ~16 min read</span>
+</div>
+<h1>Your first LLM calls: OpenAI and Anthropic, no framework yet</h1>
+<div class="ornament" aria-hidden="true"></div>
+<p class="dek">The first of three articles below the framework line: calling OpenAI and Anthropic with nothing but their own SDKs, and building the conversation loop every chat product quietly runs on.</p>
+</div>
 </header>
-
 <main class="wrap">
-  <div class="layout">
-    <aside class="side-rail">
-      <div class="side-rail-inner">
-        <div class="side-rail-label">In this article</div>
-        <nav class="toc" aria-label="Table of contents">
-          <a class="toc-main" href="#the-message-format-that-became-an-industry-standard">The message format</a><a class="toc-main" href="#setup">Setup</a><a class="toc-main" href="#your-first-openai-call">Your first OpenAI call</a><a class="toc-sub" href="#streaming">Streaming</a><a class="toc-sub" href="#the-part-that-matters-most-conversation-memory-is-your-job">Conversation memory is your job</a><a class="toc-main" href="#moving-to-anthropic-s-claude-api">Moving to Claude</a><a class="toc-sub" href="#streaming-with-claude">Streaming with Claude</a><a class="toc-sub" href="#the-conversation-loop-claude-version">The Claude conversation loop</a><a class="toc-sub" href="#a-brief-note-on-thinking">A note on thinking</a><a class="toc-main" href="#openai-vs-anthropic-side-by-side">Side by side</a><a class="toc-main" href="#what-s-next">What's next</a>
-        </nav>
-        <div class="side-rail-divider"></div>
-        <div class="side-rail-label">Series progress</div>
-        <div class="mini-progress-track"><div class="mini-progress-fill" style="width:13.3%"></div></div>
-        <div class="mini-progress-text">Article 2 of 15</div>
-      </div>
-    </aside>
-
-    <article class="prose">
-<p>Article 1 ended on a promise: before LangChain shows up, we spend three articles below the framework line, calling LLM providers directly with nothing but their own SDKs and the raw request/response shape. This is the first of those three. Everything Article 1 described in the abstract, the next-token loop, the context window, the non-determinism, is about to show up in real API responses you can print and poke at. By the end of this article you'll have built the thing every chat product is quietly built on: a loop that resends a growing list of messages on every single turn.</p>
-<p>This article covers the two providers you'll use most: OpenAI and Anthropic. Every code block below is explained line by line underneath it, so even if you've never touched an LLM API before, you should be able to follow exactly what each piece is doing and why it's written that way.</p>
+<div class="layout">
+<aside class="side-rail">
+<div class="side-rail-inner">
+<div class="side-rail-label">In this article</div>
+<nav aria-label="Table of contents" class="toc"><a class="toc-main" href="#the-message-format-that-became-an-industry-standard">The message format</a><a class="toc-main" href="#setup">Setup</a><a class="toc-main" href="#your-first-openai-call">Your first OpenAI call</a><a class="toc-sub" href="#which-model">Which model?</a><a class="toc-sub" href="#a-note-on-openai-s-two-apis">A note on OpenAI's two APIs</a><a class="toc-sub" href="#streaming">Streaming</a><a class="toc-sub" href="#the-part-that-matters-most-conversation-memory-is-your-job">Conversation memory is your job</a><a class="toc-main" href="#moving-to-anthropic-s-claude-api">Moving to Claude</a><a class="toc-sub" href="#which-claude-model">Which Claude model?</a><a class="toc-sub" href="#streaming-with-claude">Streaming with Claude</a><a class="toc-sub" href="#the-conversation-loop-claude-version">The Claude conversation loop</a><a class="toc-sub" href="#a-brief-note-on-thinking">A note on thinking</a><a class="toc-main" href="#when-something-goes-wrong">When something goes wrong</a><a class="toc-main" href="#openai-vs-anthropic-side-by-side">Side by side</a><a class="toc-main" href="#what-s-next">What's next</a></nav>
+<div class="side-rail-divider"></div>
+<div class="side-rail-label">Series progress</div>
+<div class="mini-progress-track"><div class="mini-progress-fill" style="width:13.3%"></div></div>
+<div class="mini-progress-text">Article 2 of 15</div>
+</div>
+</aside>
+<article class="prose"><p>Article 1 made a promise. Before LangChain appears, we spend three articles calling model providers directly, using only their own SDKs. This is the first of those three articles. The ideas from Article 1, such as tokens, the context window and non-deterministic answers, will now appear in real responses that you can print and look at. By the end of this article you will have built the thing that every chat product runs on: a loop that sends a growing list of messages to the model on every turn.</p>
+<p>This article covers the two providers you will use most: OpenAI and Anthropic. Every code block is explained line by line underneath it. So even if you have never used an LLM API before, you can follow what each line does and why.</p>
 <h2 id="the-message-format-that-became-an-industry-standard">The message format that became an industry standard</h2>
-<p>Every modern LLM API is built around the same basic idea: instead of sending one block of text and getting one block of text back, you send a <em>list of messages</em>, each tagged with a role, and the model generates the next message in that sequence.</p>
+<p>Every modern LLM API works in the same basic way. You do not send one block of text. You send a <em>list of messages</em>. Each message has a <strong>role</strong> that says who is speaking, and the model writes the next message in the list.</p>
 <p>Three roles matter for now:</p>
-<ul><li><strong>system</strong>: instructions that shape how the model should behave for the whole conversation (tone, constraints, persona). Not visible to the end user, set by the developer.</li><li><strong>user</strong>: what the human actually said.</li><li><strong>assistant</strong>: what the model said. You include the model's own past replies here when you want it to have conversational context, more on why that's necessary in a moment.</li></ul>
-<p>This role-based format was popularized by OpenAI's Chat Completions API, and it's become close enough to a de facto standard that nearly every provider's API looks structurally similar today. That's a genuinely useful thing to know: the concepts here transfer almost directly to any provider you'll use later. The differences that do exist between providers, and there are a few worth knowing, are exactly what this article walks through.</p>
+<ul>
+<li><strong>system</strong>: instructions from you, the developer, about how the model should behave for the whole conversation. For example: its tone, its rules, or the character it should play. The end user does not see it.</li>
+<li><strong>user</strong>: what the human said.</li>
+<li><strong>assistant</strong>: what the model said. You include the model's earlier replies here when you want it to know what was said before. You will see why this is needed in a moment.</li>
+</ul>
+<p>OpenAI made this role-based format popular with its Chat Completions API. Today almost every provider's API looks very similar. This is good news for you: what you learn here carries over to nearly any provider. There are a few differences between providers, and this article walks through them.</p>
 <div class="figure">
-  <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
-    <rect x="20" y="20" width="430" height="52" rx="8" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <rect x="30" y="32" width="60" height="22" rx="11" fill="#A8712E"/>
-    <text x="60" y="47" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">system</text>
-    <text x="330" y="41" text-anchor="middle" font-family="Lora, serif" font-size="13" fill="#1A1F2B">"You are a concise,</text>
-    <text x="330" y="58" text-anchor="middle" font-family="Lora, serif" font-size="13" fill="#1A1F2B">helpful assistant."</text>
-
-    <rect x="20" y="88" width="430" height="52" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <rect x="30" y="100" width="50" height="22" rx="11" fill="#3D4FE0"/>
-    <text x="55" y="115" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">user</text>
-    <text x="330" y="118" text-anchor="middle" font-family="Lora, serif" font-size="13" fill="#1A1F2B">"Explain what an API is..."</text>
-
-    <rect x="20" y="156" width="430" height="52" rx="8" fill="#1E8A72" fill-opacity="0.10" stroke="#1E8A72" stroke-width="1.5"/>
-    <rect x="30" y="168" width="76" height="22" rx="11" fill="#1E8A72"/>
-    <text x="68" y="183" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">assistant</text>
-    <text x="345" y="186" text-anchor="middle" font-family="Lora, serif" font-size="13" fill="#1A1F2B">(the model's own past reply)</text>
-
-    <path d="M470 46 L500 46 L500 182 L470 182" fill="none" stroke="#B9B6AB" stroke-width="1.5"/>
-    <path d="M500 114 L520 114" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowsmall)"/>
-    <rect x="524" y="90" width="100" height="48" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="574" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#1A1F2B">messages</text>
-    <text x="574" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#565F70">= [ ... ]</text>
-
-    <text x="235" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">all three, sent together as one Python list, on every call</text>
-
-    <defs>
-      <marker id="arrowsmall" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 1 — Every call sends the whole conversation as one list of role-tagged messages, not just the newest one.</div>
+<svg viewbox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#EC4899" fill-opacity="0.10" height="52" rx="8" stroke="#EC4899" stroke-width="1.5" width="430" x="20" y="20"></rect>
+<rect fill="#EC4899" height="22" rx="11" width="60" x="30" y="32"></rect>
+<text fill="#ffffff" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="60" y="47">system</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" text-anchor="middle" x="330" y="41">"You are a concise,</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" text-anchor="middle" x="330" y="58">helpful assistant."</text>
+<rect fill="#7C3AED" fill-opacity="0.10" height="52" rx="8" stroke="#7C3AED" stroke-width="1.5" width="430" x="20" y="88"></rect>
+<rect fill="#7C3AED" height="22" rx="11" width="50" x="30" y="100"></rect>
+<text fill="#ffffff" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="55" y="115">user</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" text-anchor="middle" x="330" y="118">"Explain what an API is..."</text>
+<rect fill="#0891B2" fill-opacity="0.10" height="52" rx="8" stroke="#0891B2" stroke-width="1.5" width="430" x="20" y="156"></rect>
+<rect fill="#0891B2" height="22" rx="11" width="76" x="30" y="168"></rect>
+<text fill="#ffffff" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="68" y="183">assistant</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" text-anchor="middle" x="345" y="186">(the model's own past reply)</text>
+<path d="M470 46 L500 46 L500 182 L470 182" fill="none" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M500 114 L520 114" marker-end="url(#arrowsmall)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="48" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="100" x="524" y="90"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11.5" text-anchor="middle" x="574" y="112">messages</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="11.5" text-anchor="middle" x="574" y="128">= [ ... ]</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="235" y="240">all three, sent together as one Python list, on every call</text>
+<defs>
+<marker id="arrowsmall" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 1: Every call sends the whole conversation as one list of role-tagged messages, not just the newest one.</div>
 </div>
 <h2 id="setup">Setup</h2>
-<p>You'll need Python 3.10+, and API keys from both providers (OpenAI's platform dashboard and Anthropic's console, both require an account and a payment method attached, since these are metered APIs).</p>
+<p>You need <strong>Python 3.11 or newer</strong>. (LangChain, which we install in Article 5, needs at least 3.11, so it is easiest to use it from the start. Python 3.12 is a safe choice.) You also need an API key from each provider: from OpenAI's platform dashboard and from Anthropic's console. Both need an account with a payment method, because these APIs are <em>metered</em>: you pay for the tokens you use, a small amount per call.</p>
 <div class="code"><div class="code-head"><span class="code-lang">terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>pip<span class="w"> </span>install<span class="w"> </span>openai<span class="w"> </span>anthropic<span class="w"> </span>python-dotenv</code></pre></div>
-<p>Three packages, three jobs: <code>openai</code> is OpenAI's official Python client, <code>anthropic</code> is Anthropic's, and <code>python-dotenv</code> is a small utility that reads key-value pairs out of a <code>.env</code> file and loads them as environment variables your Python process can read.</p>
-<p>That last one matters more than it might look. Your API key is a secret: anyone who has it can spend your money. Two rules follow directly from that: never type the key straight into your script, and never commit a file containing it to git. The standard fix is a <code>.env</code> file that stays out of version control (add it to <code>.gitignore</code>), with your code reading the key out of the environment at runtime instead of having it hardcoded:</p>
+<div class="walkthrough"><p class="wt-label">This installs three packages, each with one job</p><ul>
+<li><code>openai</code> is OpenAI's official Python SDK.</li>
+<li><code>anthropic</code> is Anthropic's official Python SDK. Since October 2026, <code>pip install anthropic</code> gives you version 2. All the code in this series works with it.</li>
+<li><code>python-dotenv</code> reads keys and values from a file called <code>.env</code> and loads them as <strong>environment variables</strong>. An environment variable is a named value that your running program can read from the operating system.</li>
+</ul></div>
+
+<p>That last package matters more than it looks. Your API key is a secret: anyone who has it can spend your money. So follow two rules. Never type the key directly into your script. And never upload a file containing it to GitHub or any other shared place. The usual solution is a <code>.env</code> file in your project folder. Your code reads the key from it when it runs:</p>
 <div class="code"><div class="code-head"><span class="code-lang">.env</span><button class="copy-btn" type="button">Copy</button></div><pre><code># .env
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...</code></pre></div>
+<p>Replace <code>sk-...</code> with your real keys. If you use git, add a line with <code>.env</code> to your <code>.gitignore</code> file, so git never uploads it.</p>
 <h2 id="your-first-openai-call">Your first OpenAI call</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
 
 <span class="n">load_dotenv</span><span class="p">()</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;OPENAI_API_KEY&quot;</span><span class="p">))</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">))</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-5.5&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-5.5"</span><span class="p">,</span>
     <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
-        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;You are a concise, helpful assistant.&quot;</span><span class="p">},</span>
-        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"You are a concise, helpful assistant."</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain what an API is in two sentences."</span><span class="p">},</span>
     <span class="p">],</span>
 <span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span></code></pre></div>
-<div class="walkthrough"><p class="wt-label">Walking through this line by line</p><ul><li><code>import os</code> pulls in Python's built-in module for talking to the operating system, which is what lets us read environment variables in a moment.</li><li><code>from dotenv import load_dotenv</code> imports the one function we need from the <code>python-dotenv</code> package.</li><li><code>from openai import OpenAI</code> imports the client class from OpenAI's SDK. Note the capitalization: the package is <code>openai</code> (lowercase), the class is <code>OpenAI</code> (a class name, capitalized by Python convention).</li><li><code>load_dotenv()</code> actually opens your <code>.env</code> file and copies its contents into the environment for this running process. If you skip this line, <code>os.getenv(...)</code> below will find nothing.</li><li><code>client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))</code> does two things at once: <code>os.getenv("OPENAI_API_KEY")</code> reads the key out of the environment as a plain string, and <code>OpenAI(api_key=...)</code> uses it to build a <strong>client object</strong>, which is your authenticated connection to OpenAI's servers. You'll reuse this same <code>client</code> for every call in your script instead of re-authenticating each time.</li><li><code>client.chat.completions.create(...)</code> is the actual network request. Everything before this line was setup; this is the line that talks to OpenAI over the internet and gets a response back.</li><li>Inside that call, <code>model</code> picks which model answers you, and <code>messages</code> is the list of role-tagged turns from the section above, here just a system instruction and one user question.</li><li>The whole thing gets stored in <code>response</code>, an object (not just plain text) with several fields packed into it.</li></ul></div>
-<p>A few things worth noticing in that response object: <code>response.choices</code> is a list; the API can return multiple candidate completions if you ask for them via the <code>n</code> parameter, though almost every real application just uses <code>choices[0]</code>. The actual reply text lives two levels deeper, at <code>response.choices[0].message.content</code>. There's also <code>response.usage</code>, which tells you exactly how many input and output tokens that call consumed, worth logging from day one if you care about cost, which you will.</p>
-<p>One more thing worth expecting rather than being surprised by: run this exact script twice, unchanged, and the wording back may differ both times. That's not a bug, it's Article 1's fourth point about LLMs, non-deterministic and occasionally wrong, showing up in the very first call you make. Nothing here is doing anything to suppress that. The classic knob for it is <code>temperature</code>, which gets a full article of its own two articles from now, including a caveat worth knowing early: the newest reasoning models from both providers increasingly lock that knob down or ignore it.</p>
+<div class="walkthrough"><p class="wt-label">Walking through this line by line</p><ul>
+<li><code>import os</code> loads Python's built-in module for talking to the operating system. We use it to read environment variables.</li>
+<li><code>from dotenv import load_dotenv</code> imports the one function we need from <code>python-dotenv</code>.</li>
+<li><code>from openai import OpenAI</code> imports the client class from OpenAI's SDK. Notice the capital letters: the package is <code>openai</code> (all lowercase), but the class is <code>OpenAI</code>. In Python, class names usually start with a capital letter.</li>
+<li><code>load_dotenv()</code> opens your <code>.env</code> file and copies its values into the environment of this running program. If you forget this line, <code>os.getenv(...)</code> below finds nothing.</li>
+<li><code>client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))</code> does two things. <code>os.getenv("OPENAI_API_KEY")</code> reads the key as a string. Then <code>OpenAI(api_key=...)</code> uses it to create a <strong>client object</strong>: your logged-in connection to OpenAI. You reuse this one <code>client</code> for every call in your script.</li>
+<li><code>client.chat.completions.create(...)</code> is the actual request over the internet. Everything before this line was preparation. This line sends your messages to OpenAI and waits for the answer.</li>
+<li>Inside the call, <code>model</code> chooses which model answers, and <code>messages</code> is the list of role-tagged messages from the section above: one system instruction and one user question.</li>
+<li>The answer is stored in <code>response</code>. It is an object with several fields, not just plain text.</li>
+</ul></div>
+
+<p>Let us look inside that response object. <code>response.choices</code> is a list. The API can return several different answers if you ask for them with the <code>n</code> parameter, but almost every real application uses only the first one, <code>choices[0]</code>. The reply text sits two levels deeper, at <code>response.choices[0].message.content</code>. There is also <code>response.usage</code>, which tells you how many tokens the call used: <code>prompt_tokens</code> for what you sent and <code>completion_tokens</code> for what the model wrote. Since you pay per token, it is a good habit to log this from day one.</p>
 <div class="figure">
-  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="20" y="20" width="140" height="44" rx="8" fill="#3D4FE0" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="90" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#ffffff">response</text>
-
-    <path d="M90 64 L90 84 L200 84 L200 100" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrow2)"/>
-    <rect x="130" y="101" width="140" height="44" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="200" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#1A1F2B">.choices[0]</text>
-
-    <path d="M90 64 L90 84 L440 84 L440 100" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrow2)"/>
-    <rect x="380" y="101" width="120" height="44" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="440" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#1A1F2B">.usage</text>
-
-    <path d="M200 145 L200 165" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrow2)"/>
-    <rect x="130" y="166" width="140" height="44" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="200" y="193" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#1A1F2B">.message</text>
-
-    <path d="M200 210 L200 230" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrow2)"/>
-    <rect x="110" y="231" width="180" height="44" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="200" y="258" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#3D4FE0">.content</text>
-
-    <text x="440" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70">prompt_tokens</text>
-    <text x="440" y="184" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70">completion_tokens</text>
-    <text x="440" y="202" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70">total_tokens</text>
-
-    <text x="200" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#565F70" font-style="italic">the actual reply text</text>
-
-    <defs>
-      <marker id="arrow2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 2 — response.choices[0].message.content is a path through nested objects, not a shortcut to memorize blindly.</div>
+<svg viewbox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#7C3AED" height="44" rx="8" stroke="#7C3AED" stroke-width="1.5" width="140" x="20" y="20"></rect>
+<text fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" text-anchor="middle" x="90" y="47">response</text>
+<path d="M90 64 L90 84 L200 84 L200 100" fill="none" marker-end="url(#arrow2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="44" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="140" x="130" y="101"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="12.5" text-anchor="middle" x="200" y="128">.choices[0]</text>
+<path d="M90 64 L90 84 L440 84 L440 100" fill="none" marker-end="url(#arrow2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="44" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="120" x="380" y="101"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="12.5" text-anchor="middle" x="440" y="128">.usage</text>
+<path d="M200 145 L200 165" marker-end="url(#arrow2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="44" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="140" x="130" y="166"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="12.5" text-anchor="middle" x="200" y="193">.message</text>
+<path d="M200 210 L200 230" marker-end="url(#arrow2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#7C3AED" fill-opacity="0.10" height="44" rx="8" stroke="#7C3AED" stroke-width="1.5" width="180" x="110" y="231"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" text-anchor="middle" x="200" y="258">.content</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle" x="440" y="166">prompt_tokens</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle" x="440" y="184">completion_tokens</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle" x="440" y="202">total_tokens</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11.5" font-style="italic" text-anchor="middle" x="200" y="290">the actual reply text</text>
+<defs>
+<marker id="arrow2" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 2: response.choices[0].message.content is a path through nested objects, not a shortcut to memorize blindly.</div>
 </div>
-<p>On model choice: <code>gpt-5.5</code> is the model this series uses for its OpenAI examples. It's a capable general-purpose model and still fully available, but it's no longer OpenAI's newest. As of September 2026 the top of the lineup is the GPT-6 family, with <code>gpt-6-astra</code> as OpenAI's most capable model and <code>gpt-6-sol</code> and <code>gpt-6-luna</code> as cheaper options. That churn is itself the lesson: OpenAI revises its lineup, naming scheme included, often enough that any specific model name in a tutorial goes stale within months. Even the tier names have moved, from "mini" and "nano" in earlier generations to names like Sol and Luna in the newest ones. The pattern that doesn't go stale: there's always a most-capable, most-expensive model, and lighter, cheaper ones for tasks that don't need frontier reasoning. Switching models is a one-string change to <code>model=</code>, so check OpenAI's models page for whatever's current when you're actually building.</p>
-<p>One more OpenAI-specific note, so it doesn't surprise you later: OpenAI also has a newer, second API called the Responses API (<code>client.responses.create(...)</code>, with the reply available at <code>response.output_text</code>), and recommends it for new projects. Chat Completions remains fully supported, and it's what this article uses on purpose: its list of role-tagged messages is the shape the rest of the industry copied, so it's the version whose concepts carry straight over to every other provider in this series.</p>
+<p>Expect one more thing. If you run this exact script twice, without changing anything, the wording of the answer will probably be different each time. This is not a bug. It is the fourth property from Article 1, "non-deterministic and sometimes wrong", appearing in your very first call. The classic setting that controls this is <code>temperature</code>, and it gets a full article of its own in Article 4. You will also learn there that the newest reasoning models often lock this setting or ignore it.</p>
+<h3 id="which-model">Which model?</h3>
+<p>This series uses <code>gpt-5.5</code> for its OpenAI examples. It is a capable general model and it is still available in the API. (OpenAI removed it from the ChatGPT app in October 2026, but that does not affect API users.) It is no longer OpenAI's newest model, though. In December 2026, the top of OpenAI's lineup is the GPT-6 family: <code>gpt-6.3-astra</code> is the most capable model, <code>gpt-6.2-sol</code> and <code>gpt-6.1-terra</code> are cheaper middle options, and <code>gpt-6-luna</code> is the cheapest and fastest.</p>
+<p>The lesson here is that model names change often. OpenAI changes its lineup, and even its naming style, every few months. Earlier generations used names like "mini" and "nano"; the newest use names like Sol and Luna. So any model name in a tutorial will be out of date within months. One pattern does not change: there is always a most capable and most expensive model, and lighter, cheaper models for simpler tasks. Changing models is a one-word change to <code>model=</code>. When you build something real, check OpenAI's models page for the current names.</p>
+<h3 id="a-note-on-openai-s-two-apis">A note on OpenAI's two APIs</h3>
+<p>OpenAI also has a newer API called the <strong>Responses API</strong> (<code>client.responses.create(...)</code>, with the reply in <code>response.output_text</code>). OpenAI recommends it for new projects. Chat Completions is still fully supported, and this article uses it on purpose. Its list of role-tagged messages is the format the rest of the industry copied, so its ideas carry straight over to every other provider in this series.</p>
 <h3 id="streaming">Streaming</h3>
-<p>Without streaming, you wait for the entire response to generate before seeing anything. For anything user-facing, that's a bad experience: streaming lets you print tokens as they're generated, which is what makes ChatGPT (and every other AI chat product) feel responsive instead of frozen.</p>
+<p>Without streaming, you wait until the whole answer is written before you see anything. For a user, that feels slow. With <strong>streaming</strong>, you print each piece of text as soon as the model produces it. This is what makes ChatGPT and other chat products feel fast.</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">stream</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-5.5&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-5.5"</span><span class="p">,</span>
     <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
-        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Write a short poem about the ocean.&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Write a short poem about the ocean."</span><span class="p">},</span>
     <span class="p">],</span>
     <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
@@ -425,194 +658,279 @@ ANTHROPIC_API_KEY=sk-ant-...</code></pre></div>
 <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">delta</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>
     <span class="k">if</span> <span class="n">delta</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
-<div class="figure">
-  <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
-    <text x="20" y="30" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Without streaming</text>
-    <line x1="20" y1="55" x2="600" y2="55" stroke="#E6E4DD" stroke-width="2"/>
-    <circle cx="20" cy="55" r="4" fill="#B9B6AB"/>
-    <rect x="520" y="42" width="80" height="26" rx="5" fill="#A8712E" fill-opacity="0.15" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="560" y="59" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#A8712E">full reply</text>
-    <text x="20" y="80" font-family="Inter, sans-serif" font-size="11" fill="#565F70">nothing shown until the whole response is ready</text>
+        <span class="nb">print</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
+<div class="walkthrough"><p class="wt-label">What changed from the previous example, and why</p><ul>
+<li><code>stream=True</code> is the only change in the request. It tells OpenAI: "Do not wait until you have finished. Send me the pieces as they are ready."</li>
+<li>Because of this, the call no longer returns one finished <code>response</code> object. It returns an <strong>iterator</strong>: something you can loop over, where each item arrives as soon as it exists. That is why we call it <code>stream</code> and loop over it with <code>for chunk in stream:</code>.</li>
+<li>Each <code>chunk</code> carries one small piece of the reply, at <code>chunk.choices[0].delta.content</code>. Notice the word <code>delta</code> instead of <code>message</code>. A delta is a small change to add to the end, not a complete message.</li>
+<li>Some chunks carry no text (for example, the first and the last ones carry other information). So <code>if delta:</code> makes sure we never try to print <code>None</code>.</li>
+<li><code>print(delta, end="", flush=True)</code> prints each piece without starting a new line (<code>end=""</code>), so the words join up correctly. <code>flush=True</code> makes the text appear on screen immediately instead of waiting. Together they produce the "typing" effect.</li>
+</ul></div>
 
-    <text x="20" y="130" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">With stream=True</text>
-    <line x1="20" y1="155" x2="600" y2="155" stroke="#E6E4DD" stroke-width="2"/>
-    <circle cx="20" cy="155" r="4" fill="#B9B6AB"/>
-    <g fill="#3D4FE0">
-      <rect x="70" y="146" width="26" height="18" rx="4"/>
-      <rect x="120" y="146" width="26" height="18" rx="4"/>
-      <rect x="170" y="146" width="26" height="18" rx="4"/>
-      <rect x="220" y="146" width="26" height="18" rx="4"/>
-      <rect x="270" y="146" width="26" height="18" rx="4"/>
-      <rect x="320" y="146" width="26" height="18" rx="4"/>
-      <rect x="370" y="146" width="26" height="18" rx="4"/>
-      <rect x="420" y="146" width="26" height="18" rx="4"/>
-    </g>
-    <text x="20" y="180" font-family="Inter, sans-serif" font-size="11" fill="#565F70">each chunk.choices[0].delta.content prints the moment it arrives</text>
-  </svg>
-  <div class="figure-caption">Fig. 3 — Streaming trades one big wait for a steady trickle of small pieces, which is what makes it feel responsive.</div>
+<div class="figure">
+<svg viewbox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" x="20" y="30">Without streaming</text>
+<line stroke="#E7E4F5" stroke-width="2" x1="20" x2="600" y1="55" y2="55"></line>
+<circle cx="20" cy="55" fill="#C4BEE0" r="4"></circle>
+<rect fill="#EC4899" fill-opacity="0.15" height="26" rx="5" stroke="#EC4899" stroke-width="1.5" width="80" x="520" y="42"></rect>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="560" y="59">full reply</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" x="20" y="80">nothing shown until the whole response is ready</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" x="20" y="130">With stream=True</text>
+<line stroke="#E7E4F5" stroke-width="2" x1="20" x2="600" y1="155" y2="155"></line>
+<circle cx="20" cy="155" fill="#C4BEE0" r="4"></circle>
+<g fill="#7C3AED">
+<rect height="18" rx="4" width="26" x="70" y="146"></rect>
+<rect height="18" rx="4" width="26" x="120" y="146"></rect>
+<rect height="18" rx="4" width="26" x="170" y="146"></rect>
+<rect height="18" rx="4" width="26" x="220" y="146"></rect>
+<rect height="18" rx="4" width="26" x="270" y="146"></rect>
+<rect height="18" rx="4" width="26" x="320" y="146"></rect>
+<rect height="18" rx="4" width="26" x="370" y="146"></rect>
+<rect height="18" rx="4" width="26" x="420" y="146"></rect>
+</g>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="11" x="20" y="180">each chunk.choices[0].delta.content prints the moment it arrives</text>
+</svg>
+<div class="figure-caption">Fig. 3: Streaming trades one big wait for a steady trickle of small pieces, which is what makes it feel responsive.</div>
 </div>
-<div class="walkthrough"><p class="wt-label">What changed, and why each piece is there</p><ul><li><code>stream=True</code> is the only difference in the request itself. It tells OpenAI's servers: don't wait until you're done generating, send me pieces as they're ready.</li><li>Because of that flag, <code>client.chat.completions.create(...)</code> no longer hands back one finished <code>response</code> object. It hands back an <strong>iterator</strong>, something you loop over, where each item arrives as soon as it's available rather than all at once. That's why we assign it to <code>stream</code> instead of <code>response</code>, and loop over it with <code>for chunk in stream:</code>.</li><li>Each <code>chunk</code> is a small object carrying one fragment of the eventual full reply, sitting at <code>chunk.choices[0].delta.content</code>. Note <code>delta</code> instead of <code>message</code>: it's a <em>change</em> to append, not a complete message.</li><li>Not every chunk carries text (the first and last carry metadata instead), so <code>if delta:</code> guards against trying to print <code>None</code>.</li><li><code>print(delta, end="", flush=True)</code> prints each fragment without a newline (<code>end=""</code>, so the words run together correctly) and forces it to appear immediately (<code>flush=True</code>) instead of waiting in a buffer, which is what actually produces the typewriter effect on screen.</li></ul></div>
 <h3 id="the-part-that-matters-most-conversation-memory-is-your-job">The part that matters most: conversation memory is your job</h3>
-<p>Recall from Article 1: an LLM has no memory of anything outside its context window. Every API call is completely stateless from the model's point of view. If you want a multi-turn conversation, <em>you</em> are responsible for resending the entire conversation history on every single call:</p>
-<div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;You are a helpful assistant.&quot;</span><span class="p">}]</span>
+<p>Remember Article 1: a model has no memory outside its context window. From the model's point of view, every API call is completely new. It does not remember the previous call at all. So if you want a conversation with several turns, <em>you</em> must send the whole conversation again with every call:</p>
+<div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"You are a helpful assistant."</span><span class="p">}]</span>
 
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-    <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;You: &quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;quit&quot;</span><span class="p">,</span> <span class="s2">&quot;exit&quot;</span><span class="p">):</span>
+    <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"You: "</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"quit"</span><span class="p">,</span> <span class="s2">"exit"</span><span class="p">):</span>
         <span class="k">break</span>
 
-    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
+    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
 
     <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-5.5&quot;</span><span class="p">,</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-5.5"</span><span class="p">,</span>
         <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">reply</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Assistant:&quot;</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Assistant:"</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span>
 
-    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;assistant&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">reply</span><span class="p">})</span></code></pre></div>
-<div class="walkthrough"><p class="wt-label">Step by step</p><ul><li><code>messages = [{"role": "system", ...}]</code> starts the conversation history as a list containing just the system instruction. This list is going to grow for as long as the conversation runs.</li><li><code>while True:</code> starts a loop with no built-in end condition, meaning it runs forever until something inside it explicitly stops it. That's intentional here: we don't know in advance how many turns the conversation will have.</li><li><code>input("You: ")</code> pauses the script and waits for the person at the keyboard to type something and press enter.</li><li>The <code>if user_input.lower() in ("quit", "exit"): break</code> line is that explicit stop condition: type "quit" or "exit" (in any capitalization, thanks to <code>.lower()</code>) and <code>break</code> exits the <code>while</code> loop.</li><li><code>messages.append({"role": "user", "content": user_input})</code> adds what the person just typed onto the end of the growing history, tagged as a <code>user</code> turn.</li><li>The <code>client.chat.completions.create(...)</code> call looks just like before, except <code>messages</code> is now that whole growing list, not a fresh one-off list. This is the part to actually notice: <strong>every single call sends the full conversation so far</strong>, not just the newest message.</li><li><code>reply = response.choices[0].message.content</code> pulls the text back out, same as the very first example.</li><li><code>messages.append({"role": "assistant", "content": reply})</code> adds the model's own reply back onto the history, so the <em>next</em> call includes it. Skip this line and the model would have no idea what it just said a moment ago.</li></ul></div>
+    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">reply</span><span class="p">})</span></code></pre></div>
+<div class="walkthrough"><p class="wt-label">Step by step</p><ul>
+<li><code>messages = [{"role": "system", ...}]</code> starts the conversation history as a list with only the system instruction in it. This list will grow for as long as the conversation runs.</li>
+<li><code>while True:</code> starts a loop that never ends by itself. It runs until something inside it stops it. We want this, because we do not know how many turns the conversation will have.</li>
+<li><code>input("You: ")</code> pauses the program and waits for the person to type something and press Enter.</li>
+<li><code>if user_input.lower() in ("quit", "exit"): break</code> is the way out. If the person types "quit" or "exit" (in capitals or small letters, thanks to <code>.lower()</code>), <code>break</code> ends the loop.</li>
+<li><code>messages.append({"role": "user", "content": user_input})</code> adds the person's message to the end of the history, with the role <code>user</code>.</li>
+<li>The <code>client.chat.completions.create(...)</code> call looks the same as before, but <code>messages</code> is now the whole growing list. This is the key point: <strong>every call sends the full conversation so far</strong>, not just the newest message.</li>
+<li><code>reply = response.choices[0].message.content</code> reads the reply text, as in the first example.</li>
+<li><code>messages.append({"role": "assistant", "content": reply})</code> adds the model's own reply to the history, so the <em>next</em> call includes it. Without this line, the model would not know what it said a moment ago.</li>
+</ul></div>
+
 <div class="figure">
-  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
-    <text x="90" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Call 1</text>
-    <text x="320" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Call 2</text>
-    <text x="550" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Call 3</text>
-
-    <g>
-      <rect x="20" y="36" width="140" height="24" rx="5" fill="#A8712E" fill-opacity="0.15" stroke="#A8712E"/>
-      <text x="90" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#A8712E">system</text>
-      <rect x="20" y="64" width="140" height="24" rx="5" fill="#3D4FE0" fill-opacity="0.15" stroke="#3D4FE0"/>
-      <text x="90" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">user 1</text>
-    </g>
-
-    <g>
-      <rect x="250" y="36" width="140" height="24" rx="5" fill="#A8712E" fill-opacity="0.15" stroke="#A8712E"/>
-      <text x="320" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#A8712E">system</text>
-      <rect x="250" y="64" width="140" height="24" rx="5" fill="#3D4FE0" fill-opacity="0.15" stroke="#3D4FE0"/>
-      <text x="320" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">user 1</text>
-      <rect x="250" y="92" width="140" height="24" rx="5" fill="#1E8A72" fill-opacity="0.15" stroke="#1E8A72"/>
-      <text x="320" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E8A72">assistant 1</text>
-      <rect x="250" y="120" width="140" height="24" rx="5" fill="#3D4FE0" fill-opacity="0.15" stroke="#3D4FE0"/>
-      <text x="320" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">user 2</text>
-    </g>
-
-    <g>
-      <rect x="480" y="36" width="140" height="24" rx="5" fill="#A8712E" fill-opacity="0.15" stroke="#A8712E"/>
-      <text x="550" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#A8712E">system</text>
-      <rect x="480" y="64" width="140" height="24" rx="5" fill="#3D4FE0" fill-opacity="0.15" stroke="#3D4FE0"/>
-      <text x="550" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">user 1</text>
-      <rect x="480" y="92" width="140" height="24" rx="5" fill="#1E8A72" fill-opacity="0.15" stroke="#1E8A72"/>
-      <text x="550" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E8A72">assistant 1</text>
-      <rect x="480" y="120" width="140" height="24" rx="5" fill="#3D4FE0" fill-opacity="0.15" stroke="#3D4FE0"/>
-      <text x="550" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">user 2</text>
-      <rect x="480" y="148" width="140" height="24" rx="5" fill="#1E8A72" fill-opacity="0.15" stroke="#1E8A72"/>
-      <text x="550" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E8A72">assistant 2</text>
-      <rect x="480" y="176" width="140" height="24" rx="5" fill="#3D4FE0" fill-opacity="0.15" stroke="#3D4FE0"/>
-      <text x="550" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">user 3</text>
-    </g>
-
-    <path d="M165 60 L245 60" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrow3)" stroke-dasharray="3,3"/>
-    <path d="M395 60 L475 60" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrow3)" stroke-dasharray="3,3"/>
-
-    <text x="320" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">the list only grows — nothing from an earlier turn is ever dropped automatically</text>
-    <text x="320" y="264" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">(that's why cost rises with conversation length)</text>
-
-    <defs>
-      <marker id="arrow3" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 4 — Each call resends the entire growing history. Nothing is remembered by the model itself; you're rebuilding the whole context every time.</div>
+<svg viewbox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="90" y="24">Call 1</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="320" y="24">Call 2</text>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="550" y="24">Call 3</text>
+<g>
+<rect fill="#EC4899" fill-opacity="0.15" height="24" rx="5" stroke="#EC4899" width="140" x="20" y="36"></rect>
+<text fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="90" y="52">system</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="24" rx="5" stroke="#7C3AED" width="140" x="20" y="64"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="90" y="80">user 1</text>
+</g>
+<g>
+<rect fill="#EC4899" fill-opacity="0.15" height="24" rx="5" stroke="#EC4899" width="140" x="250" y="36"></rect>
+<text fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="52">system</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="24" rx="5" stroke="#7C3AED" width="140" x="250" y="64"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="80">user 1</text>
+<rect fill="#0891B2" fill-opacity="0.15" height="24" rx="5" stroke="#0891B2" width="140" x="250" y="92"></rect>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="108">assistant 1</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="24" rx="5" stroke="#7C3AED" width="140" x="250" y="120"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="136">user 2</text>
+</g>
+<g>
+<rect fill="#EC4899" fill-opacity="0.15" height="24" rx="5" stroke="#EC4899" width="140" x="480" y="36"></rect>
+<text fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="550" y="52">system</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="24" rx="5" stroke="#7C3AED" width="140" x="480" y="64"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="550" y="80">user 1</text>
+<rect fill="#0891B2" fill-opacity="0.15" height="24" rx="5" stroke="#0891B2" width="140" x="480" y="92"></rect>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="550" y="108">assistant 1</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="24" rx="5" stroke="#7C3AED" width="140" x="480" y="120"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="550" y="136">user 2</text>
+<rect fill="#0891B2" fill-opacity="0.15" height="24" rx="5" stroke="#0891B2" width="140" x="480" y="148"></rect>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="550" y="164">assistant 2</text>
+<rect fill="#7C3AED" fill-opacity="0.15" height="24" rx="5" stroke="#7C3AED" width="140" x="480" y="176"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="550" y="192">user 3</text>
+</g>
+<path d="M165 60 L245 60" marker-end="url(#arrow3)" stroke="#C4BEE0" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<path d="M395 60 L475 60" marker-end="url(#arrow3)" stroke="#C4BEE0" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="240">the list only grows: nothing from an earlier turn is ever dropped automatically</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="264">(that's why cost rises with conversation length)</text>
+<defs>
+<marker id="arrow3" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 4: Each call resends the entire growing history. Nothing is remembered by the model itself; you're rebuilding the whole context every time.</div>
 </div>
-<p>This is a genuinely important thing to internalize, because it has two direct consequences: cost grows with conversation length, since you're re-paying for the whole history on every turn, and eventually you'll hit the model's context window limit and need a strategy for trimming or summarizing old messages. We'll build that strategy properly in Article 8, the memory article. For now, just notice that "remembering" is something you engineer, not something the model does for you.</p>
+<p>Make sure you understand this, because it has two direct results. First, the cost grows as the conversation gets longer, because you pay again for the whole history on every turn. Second, the history will one day become too long for the context window, and you will need a way to shorten it. We build that properly in Article 8, the memory article. For now, just notice that "remembering" is something you build. The model does not do it for you.</p>
 <h2 id="moving-to-anthropic-s-claude-api">Moving to Anthropic's Claude API</h2>
-<p>The concepts transfer directly. The syntax has a few real differences worth knowing precisely, because they're the kind of thing that produces a confusing error message if you assume OpenAI's shape works everywhere.</p>
+<p>The ideas are the same. The code has a few real differences, and you should know them exactly, because guessing that OpenAI's style works everywhere leads to confusing error messages.</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">anthropic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Anthropic</span>
 
 <span class="n">load_dotenv</span><span class="p">()</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">Anthropic</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;ANTHROPIC_API_KEY&quot;</span><span class="p">))</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">Anthropic</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">))</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">messages</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;claude-sonnet-5&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"claude-sonnet-5"</span><span class="p">,</span>
     <span class="n">max_tokens</span><span class="o">=</span><span class="mi">4096</span><span class="p">,</span>
-    <span class="n">system</span><span class="o">=</span><span class="s2">&quot;You are a concise, helpful assistant.&quot;</span><span class="p">,</span>
+    <span class="n">system</span><span class="o">=</span><span class="s2">"You are a concise, helpful assistant."</span><span class="p">,</span>
     <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
-        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain what an API is in two sentences."</span><span class="p">},</span>
     <span class="p">],</span>
 <span class="p">)</span>
 
-<span class="n">reply</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span> <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">&quot;text&quot;</span><span class="p">)</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span> <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"text"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="p">)</span></code></pre></div>
-<div class="walkthrough"><p class="wt-label">Same shape, four real differences</p><ul><li><strong><code>system</code> is its own top-level parameter</strong>, not a message inside the <code>messages</code> list. Anthropic's <code>messages</code> array only ever contains <code>user</code> and <code>assistant</code> turns. If you paste in a <code>{"role": "system", ...}</code> dict here out of habit, the API will reject it.</li><li><strong><code>max_tokens</code> is required</strong>, not optional. OpenAI will happily run without you specifying an output cap; Anthropic's API will reject the request if you leave it out. <code>4096</code> here is a safety cap on total output, not a target length, and on current Claude models "total output" covers more than the visible answer, which the last point below explains.</li><li><strong><code>client.messages.create(...)</code> is the method name</strong>, where OpenAI used <code>client.chat.completions.create(...)</code>. Easy to typo if you're switching between the two.</li><li><strong>The response is a list of content blocks, and the first one isn't guaranteed to be text.</strong> <code>claude-sonnet-5</code> has adaptive thinking switched on by default: for anything it judges non-trivial, it reasons internally before answering, and that reasoning comes back as a <code>thinking</code> block sitting ahead of the answer's <code>text</code> block. That's why this code doesn't reach for <code>response.content[0].text</code>, a line you'll still find in plenty of older tutorials, which now fails with an <code>AttributeError</code> whenever block zero is a thinking block. Instead, <code>"".join(block.text for block in response.content if block.type == "text")</code> walks every block, keeps only the text ones, and joins them into one string. Those thinking tokens also count against <code>max_tokens</code>, which is why the cap here is a roomy 4096. The same list-of-blocks structure is how Claude hands back tool-use requests too, which Article 12 covers properly.</li></ul></div>
-<p>Anthropic's lineup, as of September 2026, runs from Claude Fable 5.1 at the top (<code>claude-fable-5-1</code>, for the most demanding reasoning and long-horizon agentic work), through an Opus tier (<code>claude-opus-5-5</code>, which Anthropic suggests as the default starting point when you're unsure), a Sonnet tier (<code>claude-sonnet-5</code>, used throughout this series for its balance of speed and capability), and a Haiku tier (<code>claude-haiku-4-5-20251001</code>, fastest and cheapest). Same advice as with OpenAI: the specific names will keep shifting, the tiered capability-versus-cost structure won't.</p>
+<p>The setup is the same as OpenAI's: import, load the key, create a client. So instead of explaining every line again, here are the four things that are different, and why:</p>
+<ul>
+<li><strong><code>system</code> is its own parameter</strong>, not a message inside the <code>messages</code> list. Anthropic's <code>messages</code> list only ever holds <code>user</code> and <code>assistant</code> messages. If you add a <code>{"role": "system", ...}</code> message out of habit, the API rejects the request.</li>
+<li><strong><code>max_tokens</code> is required.</strong> OpenAI lets you leave out an output limit. Anthropic rejects the request if you leave it out. <code>4096</code> is a safety limit on the total output, not a target length. On current Claude models, "total output" includes more than the visible answer, as the last point explains.</li>
+<li><strong>The method is <code>client.messages.create(...)</code></strong>, where OpenAI uses <code>client.chat.completions.create(...)</code>. This is easy to mix up when you switch between the two.</li>
+<li><strong>The reply is a list of content blocks, and the first block is not always text.</strong> <code>claude-sonnet-5</code> uses <em>adaptive thinking</em> by default. This means that for any question it finds non-trivial, it first reasons privately, step by step, before it answers. That reasoning comes back as a <code>thinking</code> block <em>before</em> the answer's <code>text</code> block. This is why the code does not use <code>response.content[0].text</code>, a line you will still see in many older tutorials. That older line fails with an <code>AttributeError</code> whenever the first block is a thinking block. Instead, <code>"".join(block.text for block in response.content if block.type == "text")</code> goes through every block, keeps only the text blocks, and joins them into one string. Thinking tokens also count towards <code>max_tokens</code>, which is why the limit here is a roomy 4096. Claude uses the same list-of-blocks structure when it asks to use a tool, which you will see in Article 12.</li>
+</ul>
+<p>The token counts are in <code>response.usage</code> here too, but with different names: <code>input_tokens</code> and <code>output_tokens</code>.</p>
+<h3 id="which-claude-model">Which Claude model?</h3>
+<p>In December 2026, Anthropic's lineup has four tiers. <strong>Claude Fable 5.2</strong> (<code>claude-fable-5-2</code>) is at the top, for the hardest reasoning and long agent tasks. <strong>Claude Opus 5.5</strong> (<code>claude-opus-5-5</code>) is the model Anthropic suggests as the starting point if you are not sure which to use. <strong>Claude Sonnet 5.5</strong> (<code>claude-sonnet-5-5</code>) balances speed and intelligence, and <strong>Claude Haiku 5.5</strong> (<code>claude-haiku-5-5</code>) is the fastest and cheapest.</p>
+<p>This series uses the earlier <code>claude-sonnet-5</code>, which is still fully available. We keep it on purpose: Article 4 explores settings such as <code>temperature</code>, and the newest models reject those settings completely, so there would be nothing to explore. The same advice applies as for OpenAI: the names will keep changing, but the structure of "more capable and more expensive" versus "faster and cheaper" will stay.</p>
 <h3 id="streaming-with-claude">Streaming with Claude</h3>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">messages</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;claude-sonnet-5&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"claude-sonnet-5"</span><span class="p">,</span>
     <span class="n">max_tokens</span><span class="o">=</span><span class="mi">4096</span><span class="p">,</span>
-    <span class="n">system</span><span class="o">=</span><span class="s2">&quot;You are a concise, helpful assistant.&quot;</span><span class="p">,</span>
+    <span class="n">system</span><span class="o">=</span><span class="s2">"You are a concise, helpful assistant."</span><span class="p">,</span>
     <span class="n">messages</span><span class="o">=</span><span class="p">[</span>
-        <span class="p">{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Write a short poem about the ocean.&quot;</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Write a short poem about the ocean."</span><span class="p">},</span>
     <span class="p">],</span>
 <span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">stream</span><span class="o">.</span><span class="n">text_stream</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
-<div class="walkthrough"><p class="wt-label">Same goal, a different SDK shape</p><ul><li><code>with client.messages.stream(...) as stream:</code> uses a Python <strong>context manager</strong>, the <code>with ... as ...:</code> pattern. If that's new to you, the short version is: it opens a connection, hands it to you as <code>stream</code>, and automatically closes it cleanly when the indented block underneath finishes, even if something goes wrong partway through. OpenAI's plain iterator doesn't need this because there's no open connection to clean up in the same way.</li><li><code>stream.text_stream</code> is an iterator that yields plain text fragments directly, no <code>.delta.content</code> unwrapping needed. That's a genuinely more convenient shape than OpenAI's version, just a different design choice by Anthropic's SDK authors. It also yields only text: any thinking the model does streams separately and never lands in your printed output, though you may notice a short pause before the first words appear while it thinks.</li><li>The <code>print(text, end="", flush=True)</code> line does exactly the same job as it did in the OpenAI example: print without a newline, and don't buffer.</li></ul></div>
+        <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
+<p>The goal is the same as OpenAI's streaming example: print the words as they arrive. But Anthropic's SDK packages it differently:</p>
+<ul>
+<li><code>with client.messages.stream(...) as stream:</code> uses a Python <strong>context manager</strong>, the <code>with ... as ...:</code> pattern. In short: it opens a connection, gives it to you as <code>stream</code>, and closes it cleanly when the indented block finishes, even if an error happens in the middle.</li>
+<li><code>stream.text_stream</code> gives you plain pieces of text directly. You do not need to dig into <code>.delta.content</code>. This is simply a more convenient design choice by Anthropic's SDK. It also gives you <em>only</em> the answer text. Any thinking happens separately and never appears in your printed output, although you may notice a short pause before the first words while the model thinks.</li>
+<li><code>print(text, end="", flush=True)</code> does exactly the same job as in the OpenAI example.</li>
+</ul>
 <h3 id="the-conversation-loop-claude-version">The conversation loop, Claude version</h3>
-<div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">system_prompt</span> <span class="o">=</span> <span class="s2">&quot;You are a helpful assistant.&quot;</span>
+<div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">system_prompt</span> <span class="o">=</span> <span class="s2">"You are a helpful assistant."</span>
 <span class="n">messages</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-    <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;You: &quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;quit&quot;</span><span class="p">,</span> <span class="s2">&quot;exit&quot;</span><span class="p">):</span>
+    <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"You: "</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"quit"</span><span class="p">,</span> <span class="s2">"exit"</span><span class="p">):</span>
         <span class="k">break</span>
 
-    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
+    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
 
     <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">messages</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
-        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;claude-sonnet-5&quot;</span><span class="p">,</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">"claude-sonnet-5"</span><span class="p">,</span>
         <span class="n">max_tokens</span><span class="o">=</span><span class="mi">4096</span><span class="p">,</span>
         <span class="n">system</span><span class="o">=</span><span class="n">system_prompt</span><span class="p">,</span>
         <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">reply</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span> <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">&quot;text&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Assistant:&quot;</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">content</span> <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"text"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Assistant:"</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span>
 
-    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;assistant&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">reply</span><span class="p">})</span></code></pre></div>
-<p>Structurally identical to the OpenAI version: same <code>while True</code> loop, same <code>input()</code> and <code>break</code> exit condition, same pattern of appending the user's message before the call and the assistant's reply after. The only real differences are the two you already know from the first Claude example: <code>system_prompt</code> is tracked as its own separate variable instead of living inside <code>messages</code>, and the reply is assembled from the response's text blocks instead of read from <code>response.choices[0].message.content</code>. Notice, too, that only the reply's text goes back into <code>messages</code>, not any thinking block. That's fine: Anthropic's documentation states that earlier assistant turns don't need to carry their thinking blocks, so a plain-text history works exactly as it did with OpenAI.</p>
+    <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">reply</span><span class="p">})</span></code></pre></div>
+<p>This has the same structure as the OpenAI version: the same <code>while True</code> loop, the same way out, and the same pattern of adding the user's message before the call and the reply after it. The only differences are the two you already know. The system instruction lives in its own variable, <code>system_prompt</code>, instead of inside <code>messages</code>. And the reply is built from the text blocks instead of read from <code>response.choices[0].message.content</code>.</p>
+<p>Notice that only the reply <em>text</em> goes back into <code>messages</code>, not the thinking block. That is fine. Anthropic's documentation says earlier assistant messages do not need to include their thinking blocks, so a plain-text history works just as it did with OpenAI.</p>
 <h3 id="a-brief-note-on-thinking">A brief note on thinking</h3>
-<p>You've already met this above without asking for it. Claude's current models think adaptively: before answering, they decide for themselves whether a request deserves internal step-by-step reasoning, and how much, which noticeably improves quality on multi-step problems. On <code>claude-sonnet-5</code> it's on by default. If you come across older tutorials passing <code>thinking={"type": "enabled", "budget_tokens": ...}</code> to set an explicit reasoning budget, that manual form has been removed on current models and now returns a 400 error; how deeply Claude thinks is steered with an <code>effort</code> setting instead, and thinking can be switched off entirely with <code>thinking={"type": "disabled"}</code>. We'll leave it on its default here. Controlling it properly belongs with the rest of the generation-tuning knobs in Article 4.</p>
+<p>You have already met thinking above, without asking for it. Current Claude models think <em>adaptively</em>: before answering, they decide for themselves whether a question needs step-by-step reasoning, and how much. This clearly improves answers to problems with several steps. On <code>claude-sonnet-5</code> it is on by default.</p>
+<p>You may find older tutorials that pass <code>thinking={"type": "enabled", "budget_tokens": ...}</code> to set a fixed amount of thinking. Current models no longer accept that form; it returns an error. Instead, you guide how hard Claude thinks with an <strong>effort</strong> setting (<code>output_config={"effort": "low"}</code>, for example). We leave everything on its default here. Article 4 covers these settings properly, together with the other generation settings.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<p>Your first calls may fail. That is normal. Here are the errors beginners see most often, and what they mean:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>What it usually means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="row-label"><code>AuthenticationError</code> (status 401)</td>
+<td>The API key is missing or wrong. Check your <code>.env</code> file and that <code>load_dotenv()</code> runs before you create the client.</td>
+</tr>
+<tr>
+<td class="row-label"><code>PermissionDeniedError</code> or a billing message</td>
+<td>The account has no payment method or no credit left.</td>
+</tr>
+<tr>
+<td class="row-label"><code>RateLimitError</code> (status 429)</td>
+<td>You sent too many requests too quickly, or reached your spending limit. Wait a little and try again.</td>
+</tr>
+<tr>
+<td class="row-label"><code>NotFoundError</code> (status 404)</td>
+<td>The model name is wrong or no longer available. Check the provider's models page.</td>
+</tr>
+<tr>
+<td class="row-label"><code>BadRequestError</code> (status 400)</td>
+<td>The request itself is wrong, for example a system message inside Anthropic's <code>messages</code> list, or a missing <code>max_tokens</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both SDKs use these same error names, so you can catch them in the same way, for example with <code>except openai.RateLimitError:</code> or <code>except anthropic.RateLimitError:</code>.</p>
 <h2 id="openai-vs-anthropic-side-by-side">OpenAI vs. Anthropic, side by side</h2>
-<div class="table-wrap"><table><thead><tr><th></th><th>OpenAI</th><th>Anthropic</th></tr></thead><tbody><tr><td class="row-label">Client method</td><td><code>client.chat.completions.create()</code></td><td><code>client.messages.create()</code></td></tr><tr><td class="row-label">System instructions</td><td>Inside <code>messages</code>, <code>role: "system"</code></td><td>Separate top-level <code>system</code> param</td></tr><tr><td class="row-label">Output cap</td><td>Optional</td><td>Required (<code>max_tokens</code>)</td></tr><tr><td class="row-label">Reply location</td><td><code>response.choices[0].message.content</code> (string)</td><td>The <code>text</code> blocks in <code>response.content</code> (a thinking block may come first)</td></tr><tr><td class="row-label">Streaming</td><td>Iterate chunks, read <code>.delta.content</code></td><td>Context manager, read <code>.text_stream</code></td></tr><tr><td class="row-label">Built-in reasoning</td><td>Tuned with <code>reasoning_effort</code></td><td>Adaptive thinking, on by default on <code>claude-sonnet-5</code></td></tr></tbody></table></div>
-<p>None of these differences are large individually. Collectively, they're exactly the kind of repetitive, provider-specific glue code that gets tedious the moment you want your application to work with more than one provider, which is precisely the problem the next article runs straight into.</p>
-<div class="callout"><strong>Try it yourself:</strong> take a genuinely hard, multi-step reasoning question (a logic puzzle, a tricky refactor, a word problem with a few moving parts) and send the exact same prompt to both the OpenAI script and the Claude script above. Read both answers side by side. You're not looking for a winner so much as a feel for how the two differ in style and approach, since that intuition is worth more than any benchmark score once you're deciding which provider fits a given task.</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>OpenAI</th>
+<th>Anthropic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="row-label">Client method</td>
+<td><code>client.chat.completions.create()</code></td>
+<td><code>client.messages.create()</code></td>
+</tr>
+<tr>
+<td class="row-label">System instructions</td>
+<td>Inside <code>messages</code>, <code>role: "system"</code></td>
+<td>Separate <code>system</code> parameter</td>
+</tr>
+<tr>
+<td class="row-label">Output limit</td>
+<td>Optional</td>
+<td>Required (<code>max_tokens</code>)</td>
+</tr>
+<tr>
+<td class="row-label">Where the reply is</td>
+<td><code>response.choices[0].message.content</code> (a string)</td>
+<td>The <code>text</code> blocks in <code>response.content</code> (a thinking block may come first)</td>
+</tr>
+<tr>
+<td class="row-label">Streaming</td>
+<td>Loop over chunks, read <code>.delta.content</code></td>
+<td>Context manager, read <code>.text_stream</code></td>
+</tr>
+<tr>
+<td class="row-label">Built-in reasoning</td>
+<td>Controlled with <code>reasoning_effort</code></td>
+<td>Adaptive thinking, on by default on <code>claude-sonnet-5</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>None of these differences is big on its own. Together, they are exactly the kind of repeated, provider-specific glue code that becomes tiring as soon as your application must work with more than one provider. The next article runs straight into this problem.</p>
+<div class="callout"><strong>Try it yourself:</strong> take a hard question with several steps (a logic puzzle, a tricky piece of code to improve, or a word problem) and send the exact same prompt to both the OpenAI script and the Claude script. Read the two answers side by side. You are not looking for a winner. You are building a feel for how the two models differ in style and approach. That feel is more useful than any benchmark score when you decide which provider suits a task.</div>
 <h2 id="what-s-next">What's next</h2>
-<p class="closing">Next up: a third provider (Google's Gemini), a quick look at a couple of others, and LiteLLM, a library that gives you one consistent interface across all of them. It's a small preview of the exact problem LangChain solves at a much larger scale, and it's the cleanest bridge from "raw SDKs" into "why a framework earns its place."</p>
-
-      <nav class="pager" aria-label="Series navigation">
-        <a class="pager-card prev" href="article-01-genai-basics-langchain.html">
-          <span class="pager-label">&larr; Previous · Article 1</span>
-          <span class="pager-title">Generative AI basics, and where LangChain actually fits</span>
-        </a>
-        <a class="pager-card next" href="article-03-multi-provider-litellm.html">
-          <span class="pager-label">Next · Article 3 &rarr;</span>
-          <span class="pager-title">The multi-provider landscape: Gemini, other providers, and a unified interface</span>
-        </a>
-      </nav>
-    </article>
-  </div>
+<p class="closing">Next, you will meet a third provider (Google's Gemini), take a quick look at a few others, and try LiteLLM, a library that gives you one interface for all of them. LiteLLM is a small preview of the problem LangChain solves on a much larger scale, and it is the natural bridge from "raw SDKs" to "why a framework is worth it".</p><nav aria-label="Series navigation" class="pager"><a class="pager-card prev" href="article-01-genai-basics-langchain.html"><span class="pager-label">← Previous · Article 1</span><span class="pager-title">Generative AI basics, and where LangChain actually fits</span></a><a class="pager-card next" href="article-03-multi-provider-litellm.html"><span class="pager-label">Next · Article 3 →</span><span class="pager-title">The multi-provider landscape: Gemini, other providers, and a unified interface</span></a></nav></article>
+</div>
 </main>
-
 <footer class="site-footer">
-  <div class="site-footer-inner">
-    <span class="footer-mark">Learning LangChain</span>
-    <span>A hands-on, 15-part series on LangChain 1.x</span>
-  </div>
+<div class="site-footer-inner">
+<span class="footer-mark">Learning LangChain</span>
+<span>A hands-on, 15-part series on LangChain 1.x</span>
+</div>
 </footer>
-
 <script>
 (function () {
   var bar = document.getElementById('progressBar');
