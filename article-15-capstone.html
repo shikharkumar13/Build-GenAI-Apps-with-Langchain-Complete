@@ -1,333 +1,536 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Capstone: the whole assistant, end to end</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --accent: #3D4FE0;
-  --accent-dim: rgba(61,79,224,0.08);
-  --amber: #A8712E;
-  --amber-dim: rgba(168,113,46,0.09);
-  --teal: #1E8A72;
-  --bg: #FDFDFB;
-  --surface: #ffffff;
-  --code-bg: #F7F6F2;
-  --text: #1A1F2B;
-  --text-dim: #565F70;
-  --border: #E6E4DD;
-  --shadow-sm: 0 1px 2px rgba(26,31,43,0.04), 0 1px 1px rgba(26,31,43,0.03);
+  --ink: #14122B;
+  --ink-soft: #5B5A78;
+  --bg: #F7F6FD;
+  --surface: #FFFFFF;
+  --line: #E7E4F5;
+  --violet: #7C3AED;
+  --pink: #EC4899;
+  --orange: #F97316;
+  --cyan: #06B6D4;
+  --green: #10B981;
+  --grad: linear-gradient(115deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
+  --grad-cool: linear-gradient(115deg, #06B6D4, #7C3AED);
+  --shadow: 0 1px 2px rgba(20,18,43,0.05), 0 12px 32px -14px rgba(76,29,149,0.22);
+  --radius: 18px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Lora', serif;
+  background:
+    radial-gradient(900px 600px at 105% 30%, rgba(6,182,212,0.08), transparent 60%),
+    radial-gradient(800px 600px at -10% 70%, rgba(236,72,153,0.07), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
 
 .progress-bar {
-  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--amber));
-  z-index: 100;
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: var(--grad); z-index: 100;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6);
 }
 
+/* Hero */
 .masthead {
-  background:
-    radial-gradient(900px 420px at 12% -15%, var(--accent-dim), transparent 60%),
-    radial-gradient(700px 360px at 100% -10%, var(--amber-dim), transparent 55%),
-    var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 60px 24px 46px;
+  position: relative; overflow: hidden;
+  background: #120B2E;
+  color: #fff;
+  padding: 76px 24px 120px;
 }
-.masthead-inner { max-width: 760px; margin: 0 auto; }
+.masthead::before {
+  content: ''; position: absolute; inset: -40%;
+  background:
+    radial-gradient(closest-side at 20% 30%, rgba(124,58,237,0.85), transparent),
+    radial-gradient(closest-side at 75% 25%, rgba(236,72,153,0.75), transparent),
+    radial-gradient(closest-side at 60% 85%, rgba(249,115,22,0.55), transparent),
+    radial-gradient(closest-side at 15% 90%, rgba(6,182,212,0.55), transparent);
+  filter: blur(30px);
+}
+.masthead::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.masthead-inner { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; }
 .masthead-top {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
 }
 .series-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent);
-  background: var(--accent-dim); border: 1px solid rgba(61,79,224,0.18);
-  border-radius: 999px; padding: 5px 14px 5px 6px;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 6px 16px 6px 6px;
 }
 .series-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--accent); color: #fff;
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad); color: #fff;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
 }
-.masthead-meta { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim); }
+.masthead-meta {
+  font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 14px;
+}
 h1 {
-  font-family: 'Inter', sans-serif; font-size: clamp(30px, 4.6vw, 44px); font-weight: 800;
-  line-height: 1.14; letter-spacing: -0.015em; margin: 0 0 18px; color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 5.6vw, 60px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+  margin: 0 0 22px; color: #fff;
+}
+.ornament {
+  width: 84px; height: 6px; border-radius: 6px; margin: 0 0 22px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6, #FB923C);
+  font-size: 0; overflow: hidden;
 }
 .dek {
-  font-family: 'Lora', serif; font-style: italic; font-size: 19px; line-height: 1.55;
-  color: var(--text-dim); max-width: 640px; margin: 0;
+  font-size: 19.5px; line-height: 1.6; font-weight: 400;
+  color: rgba(255,255,255,0.86); max-width: 660px; margin: 0;
 }
 
-.wrap { max-width: 952px; margin: 0 auto; padding: 56px 24px 0; }
-.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
+/* Layout: content card overlaps the hero */
+.wrap { max-width: 1060px; margin: -72px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.layout {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start;
+  background: var(--surface); border-radius: 28px; box-shadow: var(--shadow);
+  padding: 48px 48px 0;
+}
 
-.side-rail { position: sticky; top: 28px; align-self: start; }
-.side-rail-inner { border-left: 1px solid var(--border); padding-left: 20px; }
+.side-rail { position: sticky; top: 24px; align-self: start; }
+.side-rail-inner {
+  background: linear-gradient(180deg, #FAF8FF, #F4F1FE);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 16px 18px;
+}
 .side-rail-label {
-  font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 12px; padding-left: 8px;
 }
-.toc { display: flex; flex-direction: column; gap: 9px; margin: 0 0 24px; }
+.toc { display: flex; flex-direction: column; gap: 3px; margin: 0 0 4px; }
 .toc a {
-  display: block; font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.4;
-  color: var(--text-dim); text-decoration: none;
-  border-left: 2px solid transparent; padding-left: 12px; margin-left: -14px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  display: block; font-size: 13.5px; line-height: 1.4; font-weight: 500;
+  color: var(--ink-soft); text-decoration: none;
+  padding: 7px 10px; border-radius: 10px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.toc a.toc-sub { font-size: 12.5px; padding-left: 24px; color: #7A8190; }
-.toc a:hover { color: var(--text); }
-.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.side-rail-divider { height: 1px; background: var(--border); margin: 20px 0; }
-.mini-progress-track { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
-.mini-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: 3px; }
-.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+.toc a:hover { background: rgba(124,58,237,0.07); color: var(--ink); }
+.toc a.active {
+  color: #fff; background: var(--grad); font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(236,72,153,0.6);
+}
+.side-rail-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.mini-progress-track { height: 8px; border-radius: 8px; background: #E9E5FA; overflow: hidden; margin: 0 8px 8px; }
+.mini-progress-fill { height: 100%; background: var(--grad); border-radius: 8px; }
+.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); padding-left: 8px; }
 
-.prose { min-width: 0; padding-bottom: 90px; counter-reset: section; }
+/* Prose */
+.prose { min-width: 0; padding-bottom: 72px; counter-reset: section; }
+.prose > p:first-of-type { font-size: 20px; line-height: 1.7; color: var(--ink); }
 .prose > p:first-of-type::first-letter {
-  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 3.4em; line-height: 0.85;
-  float: left; margin: 0.03em 0.09em 0 0; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 3.6em; line-height: 0.85; float: left; margin: 0.04em 0.1em 0 0;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 h2 {
+  --c1: #7C3AED; --c2: #EC4899;
   counter-increment: section;
-  font-family: 'Inter', sans-serif; font-size: 23px; font-weight: 700;
-  margin: 56px 0 18px; color: var(--text); scroll-margin-top: 24px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  margin: 68px 0 20px; color: var(--ink); scroll-margin-top: 24px;
 }
 h2::before {
   content: counter(section, decimal-leading-zero);
-  display: block; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 500;
-  letter-spacing: 0.1em; color: var(--accent); opacity: 0.6; margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-bottom: 14px; border-radius: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 8px 18px -8px var(--c2);
+  display: flex; width: 44px;
 }
-h3 {
-  font-family: 'Inter', sans-serif; font-size: 18.5px; font-weight: 700;
-  margin: 42px 0 14px; color: var(--text); scroll-margin-top: 24px;
-  display: flex; align-items: center; gap: 10px;
-}
-h3::before {
-  content: ''; width: 14px; height: 2px; border-radius: 2px;
-  background: var(--amber); flex: 0 0 auto;
-}
+.prose h2:nth-of-type(5n+1) { --c1: #7C3AED; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+2) { --c1: #06B6D4; --c2: #3B82F6; }
+.prose h2:nth-of-type(5n+3) { --c1: #F97316; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+4) { --c1: #10B981; --c2: #06B6D4; }
+.prose h2:nth-of-type(5n+5) { --c1: #F59E0B; --c2: #EF4444; }
 
 p { margin: 0 0 22px; }
-strong { font-weight: 600; color: var(--text); }
-em { color: var(--text-dim); }
+strong { font-weight: 700; color: var(--ink); }
+em { color: inherit; }
 code {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.84em;
-  background: var(--accent-dim); color: var(--accent);
-  padding: 0.12em 0.38em; border-radius: 4px; overflow-wrap: anywhere;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82em; font-weight: 500;
+  background: #F3EEFF; color: #6D28D9;
+  padding: 0.14em 0.45em; border-radius: 6px;
 }
-ul, ol { padding-left: 26px; margin: 0 0 22px; }
-li { margin-bottom: 10px; }
+ul, ol { padding-left: 26px; margin: 0 0 24px; }
+li { margin-bottom: 12px; padding-left: 6px; }
 
-/* Code blocks */
-.code {
-  background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
-  margin: 8px 0 26px; overflow: hidden; box-shadow: var(--shadow-sm);
+/* Glossary list (first list) becomes cards */
+.prose > ul.glossary {
+  list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px;
 }
-.code-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #FBFAF7, #F3F2EC);
+.prose > ul.glossary > li {
+  margin: 0; padding: 16px 18px; font-size: 15.5px; line-height: 1.6;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  border-top: 4px solid var(--violet);
 }
-.code-lang {
-  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500;
-  letter-spacing: 0.04em; color: var(--text-dim);
-}
-.copy-btn {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
-  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 6px; padding: 3px 10px; cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.copy-btn:hover { color: var(--accent); border-color: rgba(61,79,224,0.35); }
-.copy-btn.copied { color: var(--teal); border-color: rgba(30,138,114,0.4); }
-.code pre {
-  margin: 0; padding: 16px 20px 18px; overflow-x: auto;
-  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.65;
-}
-.code pre code {
-  background: none; color: var(--text); padding: 0; border-radius: 0;
-  font-size: inherit; line-height: inherit;
-}
-.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: var(--accent); font-weight: 600; }
-.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: var(--amber); }
-.code .c, .code .c1, .code .cm { color: #8A8F9C; font-style: italic; }
-.code .nb, .code .bp { color: var(--teal); }
-.code .mi, .code .m, .code .mf { color: #B0415A; }
+.prose > ul.glossary > li:nth-child(5n+2) { border-top-color: var(--pink); }
+.prose > ul.glossary > li:nth-child(5n+3) { border-top-color: var(--orange); }
+.prose > ul.glossary > li:nth-child(5n+4) { border-top-color: var(--cyan); }
+.prose > ul.glossary > li:nth-child(5n+5) { border-top-color: var(--green); }
+.prose > ul.glossary > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.prose > ul.glossary > li strong { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; color: var(--violet); }
 
-/* Line-by-line walkthroughs */
-.walkthrough {
-  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
-  border-radius: 10px; padding: 18px 24px 6px; margin: 0 0 30px; box-shadow: var(--shadow-sm);
+/* Other bullet lists: gradient dots */
+.prose > ul > li { position: relative; list-style: none; }
+.prose > ul:not(.glossary) { padding-left: 4px; }
+.prose > ul:not(.glossary) > li { padding-left: 30px; }
+.prose > ul:not(.glossary) > li::before {
+  content: ''; position: absolute; left: 4px; top: 0.62em;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--grad); box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
 }
-.walkthrough p.wt-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 12px;
+.prose > ul:not(.glossary) > li:nth-child(even)::before { background: var(--grad-cool); box-shadow: 0 0 0 4px rgba(6,182,212,0.14); }
+
+/* Numbered list (three layers) */
+.prose > ol:not(.roadmap) { list-style: none; padding: 0; counter-reset: olc; }
+.prose > ol:not(.roadmap) > li {
+  counter-increment: olc; position: relative; padding: 4px 0 4px 52px; margin-bottom: 16px;
 }
-.walkthrough ul { padding-left: 20px; }
-.walkthrough li { font-size: 16.5px; line-height: 1.65; }
+.prose > ol:not(.roadmap) > li::before {
+  content: counter(olc); position: absolute; left: 0; top: 2px;
+  width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--grad-cool);
+}
 
 /* Callout */
 .callout {
-  position: relative;
-  background: linear-gradient(135deg, var(--amber-dim), rgba(255,255,255,0));
-  border: 1px solid rgba(168,113,46,0.22); border-left: 4px solid var(--amber);
-  border-radius: 10px; padding: 24px 28px; margin: 40px 0; font-size: 17px; overflow: hidden;
+  position: relative; margin: 48px 0; padding: 28px 30px 26px;
+  border-radius: var(--radius); font-size: 17.5px; color: var(--ink);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 18px 40px -22px rgba(236,72,153,0.55);
 }
 .callout::before {
-  content: '\201C'; position: absolute; top: -18px; left: 16px;
-  font-family: 'Lora', serif; font-size: 84px; color: var(--amber); opacity: 0.16; line-height: 1;
+  content: '\26A1'; position: absolute; top: -18px; left: 24px;
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; font-size: 18px;
 }
-.callout strong { color: var(--amber); }
+.callout strong {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
-/* Warning / security notes */
-.note {
-  background: rgba(176,65,90,0.05); border: 1px solid rgba(176,65,90,0.2);
-  border-left: 4px solid #B0415A; border-radius: 10px;
-  padding: 18px 24px 4px; margin: 8px 0 30px; font-size: 17px;
+/* Roadmap */
+.roadmap {
+  list-style: none; position: relative; margin: 12px 0 28px; padding: 10px 0;
+  counter-reset: step;
 }
-.note p.note-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: #B0415A; margin: 0 0 8px;
+.roadmap::before {
+  content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, #7C3AED, #EC4899, #F97316, #10B981, #06B6D4);
+  opacity: 0.35;
 }
-.note p { margin-bottom: 14px; }
-
-/* Comparison table */
-.table-wrap {
-  margin: 28px 0 30px; border: 1px solid var(--border); border-radius: 12px;
-  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow-sm);
+.roadmap li {
+  --c: #7C3AED;
+  counter-increment: step; position: relative;
+  padding: 10px 0 10px 62px; margin: 0;
+  font-size: 15.5px; font-weight: 500; color: var(--ink-soft);
 }
-table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; }
-th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
-thead th {
-  background: #F6F5F0; font-weight: 700; color: var(--text-dim); font-size: 11.5px;
-  text-transform: uppercase; letter-spacing: 0.06em;
+.roadmap li:nth-child(5n+2) { --c: #EC4899; }
+.roadmap li:nth-child(5n+3) { --c: #F97316; }
+.roadmap li:nth-child(5n+4) { --c: #10B981; }
+.roadmap li:nth-child(5n+5) { --c: #06B6D4; }
+.roadmap li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute; left: 0; top: 4px; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--c);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--c);
+  z-index: 1;
 }
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:nth-child(even) td { background: #FCFCFA; }
-td.row-label { font-weight: 600; color: var(--text); }
-thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; }
-td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
-table { table-layout: fixed; }
-th:first-child, td:first-child { width: 20%; }
-
-/* Wide (4+ column) tables break out into the right margin on large screens */
-.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
-@media (min-width: 1280px) {
-  .table-wrap.wide { margin-right: -170px; }
+.roadmap li.current {
+  color: var(--ink); font-weight: 700;
+  background: linear-gradient(90deg, rgba(124,58,237,0.09), rgba(236,72,153,0.05), transparent);
+  border-radius: 14px;
+}
+.roadmap li.current em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: var(--grad); padding: 2px 10px; border-radius: 999px; margin-left: 6px;
+  vertical-align: 2px;
+}
+.roadmap li.current::before {
+  background: var(--grad); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(236,72,153,0.8);
 }
 
 /* Figures */
 .figure {
-  margin: 44px 0; text-align: center; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 32px 28px 22px; box-shadow: var(--shadow-sm);
+  margin: 48px 0; text-align: center; position: relative;
+  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  border: 1px solid var(--line); border-radius: 22px;
+  padding: 36px 28px 22px; box-shadow: var(--shadow);
+}
+.figure::before {
+  content: ''; position: absolute; top: -1px; left: 28px; right: 28px; height: 4px;
+  border-radius: 0 0 6px 6px; background: var(--grad);
 }
 .figure svg { max-width: 100%; height: auto; }
 .figure-caption {
-  font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; color: var(--text-dim);
-  text-align: left; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+  text-align: left; margin-top: 20px; padding: 12px 16px;
+  background: #F6F3FF; border-radius: 12px;
 }
 
 .closing {
-  margin-top: 8px; font-style: italic; color: var(--text-dim);
+  margin-top: 6px; padding: 24px 26px; border-radius: var(--radius);
+  background: var(--grad-cool); color: #fff; font-size: 17.5px; font-weight: 500;
+  box-shadow: 0 18px 36px -20px rgba(6,182,212,0.8);
 }
 
-/* Previous / next */
+/* Pager */
 .pager {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border);
+  margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line);
 }
 .pager-card {
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 20px; box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background: var(--grad); border-radius: var(--radius);
+  padding: 20px 24px; color: #fff;
+  box-shadow: 0 16px 34px -18px rgba(236,72,153,0.8);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pager-card:hover { border-color: rgba(61,79,224,0.4); transform: translateY(-1px); }
+.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(124,58,237,0.9); }
 .pager-card.next { text-align: right; }
 .pager-card.next:only-child { grid-column: 2; }
 .pager-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.85);
 }
-.pager-title { font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.pager-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; }
 
-.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 36px 24px; }
+/* Footer */
+.site-footer { margin-top: 64px; background: #120B2E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
+.site-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
 .site-footer-inner {
-  max-width: 952px; margin: 0 auto; display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim);
+  max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px;
 }
-.footer-mark { font-weight: 600; color: var(--text); }
+.footer-mark {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 40px 36px 0; }
   .side-rail { display: none; }
-  .prose { max-width: 680px; width: 100%; margin: 0 auto; }
+  .prose { max-width: 700px; width: 100%; margin: 0 auto; }
 }
-@media (max-width: 540px) {
-  .masthead { padding: 44px 20px 34px; }
-  .wrap { padding: 40px 20px 0; }
-  .prose > p:first-of-type::first-letter { font-size: 2.6em; }
+@media (max-width: 640px) {
+  .masthead { padding: 52px 20px 100px; }
+  .wrap { padding: 0 12px; }
+  .layout { padding: 30px 20px 0; border-radius: 22px; }
+  h2 { font-size: 24px; }
+  .prose > ul.glossary { grid-template-columns: 1fr; }
+  .prose > p:first-of-type::first-letter { font-size: 2.8em; }
   .pager { grid-template-columns: 1fr; }
   .pager-card.next:only-child { grid-column: 1; }
-  .code pre { font-size: 12.5px; }
-  table { table-layout: auto; min-width: 560px; }
 }
 
+/* ---------- Components used in Articles 2–15 ---------- */
+
+/* Sub-headings */
+h3 {
+  font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 46px 0 14px; color: var(--ink);
+  scroll-margin-top: 24px; display: flex; align-items: center; gap: 12px;
+}
+h3::before {
+  content: ''; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto;
+  background: var(--grad); transform: rotate(45deg);
+  box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+}
+.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #7D7A9C; position: relative; }
+.toc a.toc-sub::before {
+  content: ''; position: absolute; left: 12px; top: 50%; width: 5px; height: 5px;
+  border-radius: 50%; background: #C4BEE0; transform: translateY(-50%);
+}
+.toc a.toc-sub.active { color: #fff; }
+.toc a.toc-sub.active::before { background: #fff; }
+
+/* Code blocks: dark editor window */
+.code {
+  background: #16122E; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(76,29,149,0.65);
+  border: 1px solid #2A2350;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 10px 16px; background: #1F1A40; border-bottom: 1px solid #2A2350;
+}
+.code-lang {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #A9A3D6;
+}
+.code-lang::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57;
+  box-shadow: 16px 0 0 #FEBC2E, 32px 0 0 #28C840; margin-right: 34px;
+}
+.copy-btn {
+  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+  color: #E9E6FF; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.copy-btn:hover { background: var(--grad); border-color: transparent; }
+.copy-btn.copied { background: #10B981; border-color: transparent; color: #fff; }
+.code pre {
+  margin: 0; padding: 18px 22px 20px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
+  scrollbar-color: #3B3270 transparent;
+}
+.code pre code { background: none; color: #E9E6FF; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
+.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: #F472B6; font-weight: 600; }
+.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: #86EFAC; }
+.code .si { color: #FCD34D; }
+.code .c, .code .c1, .code .cm { color: #8B87B5; font-style: italic; }
+.code .nb, .code .bp, .code .vm { color: #67E8F9; }
+.code .mi, .code .m, .code .mf { color: #FDBA74; }
+.code .nf, .code .nc, .code .ne { color: #C4B5FD; font-weight: 600; }
+.code .nd { color: #FCD34D; }
+.code .nn { color: #F9A8D4; }
+.code .o { color: #F9A8D4; }
+
+/* Line-by-line walkthroughs */
+.walkthrough {
+  position: relative; background: linear-gradient(180deg, #F8F6FF, #FFFFFF);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px 24px 8px 26px; margin: -6px 0 32px; overflow: hidden;
+}
+.walkthrough::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-cool);
+}
+.walkthrough p.wt-label {
+  display: inline-block; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #fff; background: var(--grad-cool); padding: 3px 12px; border-radius: 999px; margin: 0 0 14px;
+}
+.walkthrough ul { padding-left: 4px; }
+.walkthrough li { font-size: 16px; line-height: 1.65; list-style: none; position: relative; padding-left: 22px; }
+.walkthrough li::before {
+  content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px;
+  border-radius: 2px; background: var(--cyan); transform: rotate(45deg);
+}
+
+/* Warning / security notes */
+.note {
+  position: relative; background: linear-gradient(135deg, #FFF1F2, #FFF7ED);
+  border: 1px solid #FECDD3; border-radius: 16px;
+  padding: 20px 24px 6px 64px; margin: 10px 0 32px; font-size: 17px;
+}
+.note::before {
+  content: '!'; position: absolute; left: 18px; top: 20px;
+  width: 30px; height: 30px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #F43F5E, #F97316);
+  box-shadow: 0 8px 16px -8px rgba(244,63,94,0.8);
+}
+.note p.note-label {
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #E11D48; margin: 0 0 6px;
+}
+.note p { margin-bottom: 14px; }
+.note code { background: rgba(255,255,255,0.7); color: #BE123C; }
+
+/* Tables */
+.table-wrap {
+  margin: 28px 0 32px; border: 1px solid var(--line); border-radius: 16px;
+  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; table-layout: fixed; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+thead tr { background: linear-gradient(115deg, #7C3AED, #DB2777); }
+thead th {
+  background: transparent; color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 0;
+}
+thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; background: rgba(255,255,255,0.18); color: #fff; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: #FAF8FF; }
+tbody tr:hover td { background: #F3EEFF; }
+td.row-label { font-weight: 700; color: var(--violet); font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
+td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
+th:first-child, td:first-child { width: 20%; }
+.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
+
+@media (max-width: 640px) {
+  .code pre { font-size: 12.5px; }
+  .code-lang::before { display: none; }
+  table { table-layout: auto; min-width: 560px; }
+  .note { padding-left: 22px; padding-top: 58px; }
+}
 </style>
 </head>
 <body>
 <div class="progress-bar" id="progressBar"></div>
-
 <header class="masthead">
-  <div class="masthead-inner">
-    <div class="masthead-top">
-      <span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
-      <span class="masthead-meta">Article 15 / 15 · ~18 min read</span>
-    </div>
-    <h1>Capstone: the whole assistant, end to end</h1>
-    <p class="dek">Fourteen articles assembled into one committable project: seven small modules, a pytest suite that runs with no API keys, and the production pieces from Articles 13 and 14: call limits, summarized memory, a persistent index, tracing.</p>
-  </div>
+<div class="masthead-inner">
+<div class="masthead-top">
+<span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
+<span class="masthead-meta">Article 15 / 15 · ~14 min read</span>
+</div>
+<h1>Capstone: the whole assistant, end to end</h1>
+<div class="ornament" aria-hidden="true"></div>
+<p class="dek">Fourteen articles assembled into one committable project: seven small modules, a pytest suite that runs with no API keys, and the production pieces from Articles 13 and 14: call limits, summarized memory, a persistent index, tracing.</p>
+</div>
 </header>
-
 <main class="wrap">
-  <div class="layout">
-    <aside class="side-rail">
-      <div class="side-rail-inner">
-        <div class="side-rail-label">In this article</div>
-        <nav class="toc" aria-label="Table of contents">
-          <a class="toc-main" href="#what-s-being-assembled">What's being assembled</a><a class="toc-main" href="#models-py-article-5">models.py</a><a class="toc-main" href="#documents-py-article-9">documents.py</a><a class="toc-main" href="#knowledge-base-py-articles-9-10-and-11">knowledge_base.py</a><a class="toc-main" href="#tools-py-articles-7-11-and-12-meeting-for-the-first-time">tools.py</a><a class="toc-main" href="#triage-py-article-6">triage.py</a><a class="toc-main" href="#assistant-py-articles-13-and-14">assistant.py</a><a class="toc-main" href="#main-py-article-14-and-the-entry-point">main.py</a><a class="toc-main" href="#setup-files">Setup files</a><a class="toc-main" href="#running-it-for-real-the-test-suite">The test suite</a><a class="toc-main" href="#what-one-message-actually-costs">What a message costs</a><a class="toc-main" href="#what-this-deliberately-leaves-out">What it leaves out</a><a class="toc-main" href="#the-whole-arc-looking-back">Looking back</a>
-        </nav>
-        <div class="side-rail-divider"></div>
-        <div class="side-rail-label">Series progress</div>
-        <div class="mini-progress-track"><div class="mini-progress-fill" style="width:100.0%"></div></div>
-        <div class="mini-progress-text">Article 15 of 15</div>
-      </div>
-    </aside>
-
-    <article class="prose">
-<p>Fourteen articles, one piece at a time. This one assembles them into an actual project, not a bigger code snippet: a real file layout, the kind you'd commit, with a test suite that proves it works. Almost everything below is lifted from an earlier article or is a thin connector between two of them. The few additions are the pieces a project needs that a single article never did, like a way to swap in test doubles, and each one is called out where it appears.</p>
+<div class="layout">
+<aside class="side-rail">
+<div class="side-rail-inner">
+<div class="side-rail-label">In this article</div>
+<nav aria-label="Table of contents" class="toc"><a class="toc-main" href="#what-s-being-assembled">What's being assembled</a><a class="toc-main" href="#models-py-article-5">models.py</a><a class="toc-main" href="#documents-py-article-9">documents.py</a><a class="toc-main" href="#knowledge-base-py-articles-9-10-and-11">knowledge_base.py</a><a class="toc-main" href="#tools-py-articles-7-11-and-12-meeting-for-the-first-time">tools.py</a><a class="toc-main" href="#triage-py-article-6">triage.py</a><a class="toc-main" href="#assistant-py-articles-13-and-14">assistant.py</a><a class="toc-main" href="#main-py-article-14-and-the-entry-point">main.py</a><a class="toc-main" href="#setup-files">Setup files</a><a class="toc-main" href="#running-it-yourself">Running it yourself</a><a class="toc-main" href="#running-it-for-real-the-test-suite">The test suite</a><a class="toc-main" href="#what-one-message-actually-costs">What a message costs</a><a class="toc-main" href="#what-this-deliberately-leaves-out">What it leaves out</a><a class="toc-main" href="#the-whole-arc-looking-back">Looking back</a><a class="toc-main" href="#what-s-next">What's next</a></nav>
+<div class="side-rail-divider"></div>
+<div class="side-rail-label">Series progress</div>
+<div class="mini-progress-track"><div class="mini-progress-fill" style="width:100.0%"></div></div>
+<div class="mini-progress-text">Article 15 of 15</div>
+</div>
+</aside>
+<article class="prose"><p>Fourteen articles, one piece at a time. This article puts them together into a real project, not just a bigger code snippet. It is a real folder of files, the kind you would save in Git, with a <strong>test suite</strong> (a set of automatic checks) that proves it works. Almost everything below comes straight from an earlier article, or is a small connector between two of them. The few new pieces are things a whole project needs that a single article never did, such as a way to swap in stand-ins for testing. Each one is pointed out where it appears.</p>
 <h2 id="what-s-being-assembled">What's being assembled</h2>
-<div class="code"><div class="code-head"><span class="code-lang">.env</span><button class="copy-btn" type="button">Copy</button></div><pre><code>tidewave_assistant/
+<div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>tidewave_assistant/
 ├── .env.example
 ├── requirements.txt
 ├── tidewave_docs/
@@ -345,81 +548,81 @@ th:first-child, td:first-child { width: 20%; }
     ├── conftest.py
     ├── fakes.py
     └── test_assistant.py</code></pre></div>
-<p>Seven small modules, plus a test suite. Each module is one article's job, done once, imported everywhere else it's needed instead of rewritten.</p>
+<p>Seven small modules (Python files), plus a test suite. Each module does one article's job, once, and is imported wherever it is needed instead of being rewritten. The three files in <code>tidewave_docs/</code> are exactly the ones you created in Article 9.</p>
 <div class="figure">
-  <svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
-    <path d="M300 45 L316 45" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <path d="M85 70 L85 96" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <path d="M395 70 L395 96" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <path d="M130 70 L268 176" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <path d="M395 150 L352 176" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <path d="M470 45 L530 45 L530 205 L394 205" stroke="#B9B6AB" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arrowC1)"/>
-    <path d="M315 230 L315 256" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <path d="M85 150 L85 285 L236 285" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowC1)"/>
-    <rect x="20" y="20" width="130" height="50" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="85.0" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1A1F2B">models.py</text>
-    <text x="85.0" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Article 5</text>
-    <rect x="170" y="20" width="130" height="50" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="235.0" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1A1F2B">documents.py</text>
-    <text x="235.0" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Article 9</text>
-    <rect x="320" y="20" width="150" height="50" rx="8" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="395.0" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#3D4FE0">knowledge_base.py</text>
-    <text x="395.0" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Articles 9, 10, 11</text>
-    <rect x="20" y="100" width="130" height="50" rx="8" fill="#8A5A9E" fill-opacity="0.10" stroke="#8A5A9E" stroke-width="1.5"/>
-    <text x="85.0" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8A5A9E">triage.py</text>
-    <text x="85.0" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Article 6</text>
-    <rect x="320" y="100" width="150" height="50" rx="8" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="395.0" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#A8712E">tools.py</text>
-    <text x="395.0" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Articles 7, 11, 12</text>
-    <rect x="240" y="180" width="150" height="50" rx="8" fill="#1E8A72" fill-opacity="0.10" stroke="#1E8A72" stroke-width="1.5"/>
-    <text x="315.0" y="202" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1E8A72">assistant.py</text>
-    <text x="315.0" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Articles 13, 14</text>
-    <rect x="240" y="260" width="150" height="50" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="2"/>
-    <text x="315.0" y="282" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1A1F2B">main.py</text>
-    <text x="315.0" y="298" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">Article 14 + entry point</text>
-    <text x="545" y="222" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70" font-style="italic">build_retriever()</text>
-    <text x="545" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">every arrow is an</text>
-    <text x="545" y="305" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">import, not a rewrite</text>
-    <defs>
-      <marker id="arrowC1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 1. Seven modules, each one article's job, imported by whatever needs it next rather than rewritten. Triage and the agent only meet in main.py.</div>
+<svg viewbox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<path d="M300 45 L316 45" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M85 70 L85 96" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M395 70 L395 96" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M130 70 L268 176" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M395 150 L352 176" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M470 45 L530 45 L530 205 L394 205" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-dasharray="4 3" stroke-width="1.5"></path>
+<path d="M315 230 L315 256" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M85 150 L85 285 L236 285" fill="none" marker-end="url(#arrowC1)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="130" x="20" y="20"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="85.0" y="42">models.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="85.0" y="58">Article 5</text>
+<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="130" x="170" y="20"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="235.0" y="42">documents.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="235.0" y="58">Article 9</text>
+<rect fill="#7C3AED" fill-opacity="0.10" height="50" rx="8" stroke="#7C3AED" stroke-width="1.5" width="150" x="320" y="20"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="395.0" y="42">knowledge_base.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="395.0" y="58">Articles 9, 10, 11</text>
+<rect fill="#8A5A9E" fill-opacity="0.10" height="50" rx="8" stroke="#8A5A9E" stroke-width="1.5" width="130" x="20" y="100"></rect>
+<text fill="#8A5A9E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="85.0" y="122">triage.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="85.0" y="138">Article 6</text>
+<rect fill="#EC4899" fill-opacity="0.10" height="50" rx="8" stroke="#EC4899" stroke-width="1.5" width="150" x="320" y="100"></rect>
+<text fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="395.0" y="122">tools.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="395.0" y="138">Articles 7, 11, 12</text>
+<rect fill="#0891B2" fill-opacity="0.10" height="50" rx="8" stroke="#0891B2" stroke-width="1.5" width="150" x="240" y="180"></rect>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="315.0" y="202">assistant.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="315.0" y="218">Articles 13, 14</text>
+<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="2" width="150" x="240" y="260"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle" x="315.0" y="282">main.py</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="315.0" y="298">Article 14 + entry point</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" font-style="italic" x="545" y="222">build_retriever()</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="545" y="290">every arrow is an</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="545" y="305">import, not a rewrite</text>
+<defs>
+<marker id="arrowC1" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 1. Seven modules, each one article's job, imported by whatever needs it next rather than rewritten. Triage and the agent only meet in main.py.</div>
 </div>
-<p>One design choice runs through all of them: every builder function takes its dependencies as optional arguments, a model, a retriever, an embedding model, and falls back to the real one when you don't pass anything. <code>main.py</code> passes nothing and gets Claude, OpenAI embeddings, and a real vector store. The tests pass stand-ins and get a run that needs no API key at all. It's the same <code>Runnable</code> interchangeability this whole series has leaned on since Article 5, used on purpose.</p>
+<p>One design choice runs through every module: <strong>each builder function takes the things it depends on as optional arguments</strong> (a model, a retriever, an embedding model), and uses the real one when you pass nothing. <code>main.py</code> passes nothing, so it gets Claude, OpenAI embeddings and a real vector store. The tests pass stand-ins, so they run without any API key at all. This is the same "swap one <code>Runnable</code> for another" idea the series has used since Article 5, now used on purpose.</p>
 <h2 id="models-py-article-5"><code>models.py</code>: Article 5</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.chat_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">init_chat_model</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.language_models.chat_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseChatModel</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_model</span><span class="p">(</span>
-    <span class="n">provider_and_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;anthropic:claude-sonnet-5&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+    <span class="n">provider_and_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"anthropic:claude-sonnet-5"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseChatModel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a configured chat model for Tidewave&#39;s assistant.</span>
+<span class="w">    </span><span class="sd">"""Return a configured chat model for Tidewave's assistant.</span>
 
-<span class="sd">    Accepts an init_chat_model-style &quot;provider:model-name&quot; string, so</span>
+<span class="sd">    Accepts an init_chat_model-style "provider:model-name" string, so</span>
 <span class="sd">    swapping the underlying provider anywhere in the project later is a</span>
 <span class="sd">    one-argument change, not a rewrite. Any extra settings, such as</span>
-<span class="sd">    reasoning_effort=&quot;low&quot;, are passed straight through.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    reasoning_effort="low", are passed straight through.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">init_chat_model</span><span class="p">(</span><span class="n">provider_and_model</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code></pre></div>
-<p>Exactly Article 5's helper, the version every article since has imported. Every other module gets its model through this one function rather than importing <code>ChatAnthropic</code> directly: swapping providers is a one-argument change here, not a search-and-replace across seven files. It deliberately sets no <code>temperature</code>, since <code>claude-sonnet-5</code> rejects any non-default sampling parameter with a 400 error (Article 4); anything a particular model does accept, such as <code>reasoning_effort="low"</code> for GPT-5.5, passes straight through <code>**kwargs</code>.</p>
+<p>This is exactly Article 5's helper, the version every article since has imported. Every other module gets its model through this one function instead of importing <code>ChatAnthropic</code> directly, so switching providers is a change to one argument here, not a search-and-replace across seven files. It deliberately sets no <code>temperature</code>, because <code>claude-sonnet-5</code> rejects any non-default sampling setting with a 400 error (Article 4). Anything a particular model does accept, such as <code>reasoning_effort="low"</code> for GPT-5.5, passes straight through <code>**kwargs</code>.</p>
 <h2 id="documents-py-article-9"><code>documents.py</code>: Article 9</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.documents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Document</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">load_text_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Document</span><span class="p">:</span>
-    <span class="n">text</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">Document</span><span class="p">(</span><span class="n">page_content</span><span class="o">=</span><span class="n">text</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="n">path</span><span class="p">})</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Document</span><span class="p">(</span><span class="n">page_content</span><span class="o">=</span><span class="n">text</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"source"</span><span class="p">:</span> <span class="n">path</span><span class="p">})</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">load_directory</span><span class="p">(</span><span class="n">dir_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;*.md&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Document</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_directory</span><span class="p">(</span><span class="n">dir_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"*.md"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Document</span><span class="p">]:</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">load_text_file</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">dir_path</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">pattern</span><span class="p">))]</span></code></pre></div>
-<p>Unchanged. Recall from Article 9 why this is plain Python rather than <code>langchain-community</code>'s <code>DirectoryLoader</code>: that package was sunset, and a <code>Document</code> is two fields, cheap enough to build by hand with no dependency on an archived package.</p>
-<h2 id="knowledge-base-py-articles-9-10-and-11"><code>knowledge_base.py</code>: Articles 9, 10, and 11</h2>
+<p>Unchanged from Article 9. Remember why this is plain Python instead of <code>langchain-community</code>'s <code>DirectoryLoader</code>: that package has been sunset, and a <code>Document</code> has only two fields, so it is easy to build by hand without depending on an archived package.</p>
+<h2 id="knowledge-base-py-articles-9-10-and-11"><code>knowledge_base.py</code>: Articles 9, 10 and 11</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_chroma</span><span class="w"> </span><span class="kn">import</span> <span class="n">Chroma</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.documents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">Embeddings</span>
@@ -431,35 +634,40 @@ th:first-child, td:first-child { width: 20%; }
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_retriever</span><span class="p">(</span>
-    <span class="n">docs_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;tidewave_docs&quot;</span><span class="p">,</span>
+    <span class="n">docs_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"tidewave_docs"</span><span class="p">,</span>
     <span class="n">embedding</span><span class="p">:</span> <span class="n">Embeddings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">persist_directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseRetriever</span><span class="p">:</span>
-    <span class="n">embedding</span> <span class="o">=</span> <span class="n">embedding</span> <span class="ow">or</span> <span class="n">OpenAIEmbeddings</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">&quot;text-embedding-3-small&quot;</span><span class="p">)</span>
+    <span class="n">embedding</span> <span class="o">=</span> <span class="n">embedding</span> <span class="ow">or</span> <span class="n">OpenAIEmbeddings</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"text-embedding-3-small"</span><span class="p">)</span>
     <span class="n">vectorstore</span> <span class="o">=</span> <span class="n">Chroma</span><span class="p">(</span>
-        <span class="n">collection_name</span><span class="o">=</span><span class="s2">&quot;tidewave_docs&quot;</span><span class="p">,</span>
+        <span class="n">collection_name</span><span class="o">=</span><span class="s2">"tidewave_docs"</span><span class="p">,</span>
         <span class="n">embedding_function</span><span class="o">=</span><span class="n">embedding</span><span class="p">,</span>
         <span class="n">persist_directory</span><span class="o">=</span><span class="n">persist_directory</span><span class="p">,</span>
-        <span class="n">collection_configuration</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;hnsw&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;space&quot;</span><span class="p">:</span> <span class="s2">&quot;cosine&quot;</span><span class="p">}},</span>
+        <span class="n">collection_configuration</span><span class="o">=</span><span class="p">{</span><span class="s2">"hnsw"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"space"</span><span class="p">:</span> <span class="s2">"cosine"</span><span class="p">}},</span>
     <span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="s2">&quot;ids&quot;</span><span class="p">]:</span>  <span class="c1"># empty: first run, or in-memory</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="s2">"ids"</span><span class="p">]:</span>  <span class="c1"># empty: first run, or in-memory</span>
         <span class="n">docs</span> <span class="o">=</span> <span class="n">load_directory</span><span class="p">(</span><span class="n">docs_path</span><span class="p">)</span>
         <span class="n">chunks</span> <span class="o">=</span> <span class="n">RecursiveCharacterTextSplitter</span><span class="p">(</span>
             <span class="n">chunk_size</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
             <span class="n">chunk_overlap</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
         <span class="p">)</span><span class="o">.</span><span class="n">split_documents</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
         <span class="n">vectorstore</span><span class="o">.</span><span class="n">add_documents</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="n">k</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">vectorstore</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="n">k</span><span class="p">})</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">format_docs</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Document</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span></code></pre></div>
-<p>Load, split, embed, index, retrieve: Articles 9 through 11 in a few dozen lines, with each of those articles' lessons applied rather than re-learned:</p>
-<ul><li><strong>A named collection</strong> (Article 10), so repeated builds in one process don't pile duplicate chunks into Chroma's shared default collection.</li><li><strong>Cosine distance</strong> (Articles 10 and 11). OpenAI's vectors are normalized, so it ranks the same as Chroma's default Euclidean distance for them, but it also keeps the toy embeddings in the tests ranking correctly.</li><li><strong><code>k=3</code></strong> instead of Article 11's single-result demo, inside the two-to-five starting range Article 11 recommended, so a question that spans two sections of the docs can get both.</li><li><strong>Persistence</strong> (Article 10's <code>persist_directory</code>), with one addition: the store is only filled when it's empty. On first start every chunk gets embedded; on every start after that, the saved index is reused and nothing is re-embedded. Delete the folder after editing the docs to rebuild it.</li></ul>
-<p>This module still names <code>OpenAIEmbeddings</code> directly rather than going through <code>get_model()</code>, Article 10's asymmetry: Anthropic has no embeddings model, so this is the one place the project has to name a second provider. The <code>embedding</code> argument is what lets the tests swap in Article 10's toy vectorizer instead.</p>
-<h2 id="tools-py-articles-7-11-and-12-meeting-for-the-first-time"><code>tools.py</code>: Articles 7, 11, and 12, meeting for the first time</h2>
-<p>Every earlier article touching retrieval and every earlier article touching tools stayed in its own lane on purpose. Here's where they combine: retrieval itself becomes a tool, so the agent decides when to search the documentation, instead of a fixed pipeline that always does. This is the agentic RAG that Article 11 said this series would reach once tools and agents were in place.</p>
+    <span class="k">return</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span></code></pre></div>
+<p>Load, split, embed, store and retrieve: Articles 9 to 11 in a few dozen lines, with each article's lesson applied rather than learned again:</p>
+<ul>
+<li><strong>A named collection</strong> (Article 10), so building the retriever twice in one program does not fill Chroma's shared default collection with duplicate chunks.</li>
+<li><strong>Cosine distance</strong> (Articles 10 and 11). OpenAI's vectors are already normalised, so for them it ranks the same as Chroma's default Euclidean distance. But it also keeps the toy embeddings in the tests ranking correctly.</li>
+<li><strong><code>k=3</code></strong> instead of Article 11's single-result demo. This is inside the two-to-five range Article 11 recommended, so a question that needs two sections of the documents can get both.</li>
+<li><strong>Persistence</strong> (Article 10's <code>persist_directory</code>), with one addition: the store is filled only when it is empty. <code>vectorstore.get(limit=1)["ids"]</code> asks for one stored id; if there is none, the store is empty. So on the first start every chunk is embedded, and on every start after that the saved index is reused and nothing is embedded again. If you edit the documents, delete the saved folder so it is rebuilt.</li>
+</ul>
+<p>This module still names <code>OpenAIEmbeddings</code> directly instead of using <code>get_model()</code>. That is Article 10's point: Anthropic has no embedding model, so this is the one place where the project must name a second provider. The <code>embedding</code> argument is what lets the tests use Article 10's toy vectoriser instead.</p>
+<h2 id="tools-py-articles-7-11-and-12-meeting-for-the-first-time"><code>tools.py</code>: Articles 7, 11 and 12, meeting for the first time</h2>
+<p>Until now, the articles about retrieval and the articles about tools stayed separate on purpose. Here they combine: <strong>retrieval itself becomes a tool</strong>, so the agent decides <em>when</em> to search the documentation, instead of a fixed pipeline that always searches. This is the agentic RAG that Article 11 said the series would reach once tools and agents were in place.</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.retrievers</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRetriever</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseTool</span><span class="p">,</span> <span class="n">tool</span>
 
@@ -471,7 +679,7 @@ th:first-child, td:first-child { width: 20%; }
 
     <span class="nd">@tool</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">search_docs</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Search Tidewave&#39;s documentation for information about features, plans, or policies.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Search Tidewave's documentation for information about features, plans, or policies."""</span>
         <span class="k">return</span> <span class="n">docs_chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">search_docs</span>
@@ -479,15 +687,21 @@ th:first-child, td:first-child { width: 20%; }
 
 <span class="nd">@tool</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">check_subscription_status</span><span class="p">(</span><span class="n">customer_email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check a Tidewave customer&#39;s current subscription plan and billing status.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Check a Tidewave customer's current subscription plan and billing status."""</span>
     <span class="n">fake_db</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;sam@example.com&quot;</span><span class="p">:</span> <span class="s2">&quot;Team plan, active, next billing date 2026-09-15&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;priya@example.com&quot;</span><span class="p">:</span> <span class="s2">&quot;Starter plan, active&quot;</span><span class="p">,</span>
+        <span class="s2">"sam@example.com"</span><span class="p">:</span> <span class="s2">"Team plan, active, next billing date 2026-09-15"</span><span class="p">,</span>
+        <span class="s2">"priya@example.com"</span><span class="p">:</span> <span class="s2">"Starter plan, active"</span><span class="p">,</span>
     <span class="p">}</span>
-    <span class="k">return</span> <span class="n">fake_db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">customer_email</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="s2">&quot;No account found for that email.&quot;</span><span class="p">)</span></code></pre></div>
-<p><code>retriever | format_docs</code> is Article 7's pipe operator doing what it always does, now building the body of a tool. <code>search_docs</code> wraps that chain in Article 12's <code>@tool</code> decorator, so what used to be a fixed first step in Article 11's RAG chain is something the model can choose to call or skip. It's built inside <code>make_search_docs</code> rather than at import time, so importing <code>tools.py</code> doesn't quietly build a vector store and spend embedding calls; whoever calls the function decides which retriever it searches. <code>check_subscription_status</code> is Article 12's tool with one line changed: it lower-cases and trims the email before the lookup, the normalization step Article 14 used to demonstrate <code>@traceable</code>, since a customer typing <code>Sam@Example.com</code> shouldn't get "No account found".</p>
+    <span class="k">return</span> <span class="n">fake_db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">customer_email</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="s2">"No account found for that email."</span><span class="p">)</span></code></pre></div>
+<div class="walkthrough"><p class="wt-label">How it fits together</p><ul>
+<li><code>retriever | format_docs</code> is Article 7's pipe operator doing what it always does, now building the body of a tool.</li>
+<li><code>search_docs</code> wraps that chain in Article 12's <code>@tool</code> decorator. So what used to be a fixed first step in Article 11's RAG chain is now something the model can choose to call or skip.</li>
+<li><code>search_docs</code> is created <em>inside</em> <code>make_search_docs</code>, not when the file is imported. This means that importing <code>tools.py</code> does not secretly build a vector store and spend money on embedding calls. Whoever calls the function decides which retriever it searches.</li>
+<li><code>check_subscription_status</code> is Article 12's tool with one change: it trims and lower-cases the email before looking it up (the clean-up step Article 14 used to show <code>@traceable</code>), so a customer who types <code>Sam@Example.com</code> does not get "No account found".</li>
+</ul></div>
+
 <h2 id="triage-py-article-6"><code>triage.py</code>: Article 6</h2>
-<p>Every module so far feeds the agent loop. This one runs alongside it, and it's the one place in the project where <code>ChatPromptTemplate</code> and <code>with_structured_output</code>, Article 6, show up directly rather than through <code>create_agent</code>'s internals:</p>
+<p>Every module so far feeds the agent. This one runs <em>next to</em> it. <strong>Triage</strong> means sorting incoming messages by type and urgency, like a nurse deciding which patients need a doctor first. It is the one place in the project where <code>ChatPromptTemplate</code> and <code>with_structured_output</code> from Article 6 appear directly:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.language_models.chat_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseChatModel</span>
@@ -499,28 +713,33 @@ th:first-child, td:first-child { width: 20%; }
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">TicketClassification</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Structured classification of a Tidewave support message.&quot;&quot;&quot;</span>
-    <span class="n">category</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;billing&quot;</span><span class="p">,</span> <span class="s2">&quot;technical&quot;</span><span class="p">,</span> <span class="s2">&quot;feature_request&quot;</span><span class="p">,</span> <span class="s2">&quot;other&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;The best-fit category for this support message&quot;</span>
+<span class="w">    </span><span class="sd">"""Structured classification of a Tidewave support message."""</span>
+    <span class="n">category</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"billing"</span><span class="p">,</span> <span class="s2">"technical"</span><span class="p">,</span> <span class="s2">"feature_request"</span><span class="p">,</span> <span class="s2">"other"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"The best-fit category for this support message"</span>
     <span class="p">)</span>
-    <span class="n">priority</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="s2">&quot;medium&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;How urgently this message needs a response&quot;</span>
+    <span class="n">priority</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"How urgently this message needs a response"</span>
     <span class="p">)</span>
-    <span class="n">summary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;One-sentence summary of the issue&quot;</span><span class="p">)</span>
+    <span class="n">summary</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"One-sentence summary of the issue"</span><span class="p">)</span>
 
 
 <span class="n">classify_template</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_messages</span><span class="p">([</span>
-    <span class="p">(</span><span class="s2">&quot;system&quot;</span><span class="p">,</span> <span class="s2">&quot;You classify incoming support messages for Tidewave.&quot;</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">&quot;human&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{message}</span><span class="s2">&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"system"</span><span class="p">,</span> <span class="s2">"You classify incoming support messages for Tidewave."</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"human"</span><span class="p">,</span> <span class="s2">"</span><span class="si">{message}</span><span class="s2">"</span><span class="p">),</span>
 <span class="p">])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_triage</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">BaseChatModel</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Runnable</span><span class="p">:</span>
     <span class="n">classifier</span> <span class="o">=</span> <span class="p">(</span><span class="n">model</span> <span class="ow">or</span> <span class="n">get_model</span><span class="p">())</span><span class="o">.</span><span class="n">with_structured_output</span><span class="p">(</span>
-        <span class="n">TicketClassification</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;json_schema&quot;</span>
+        <span class="n">TicketClassification</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"json_schema"</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">classify_template</span> <span class="o">|</span> <span class="n">classifier</span></code></pre></div>
-<p><code>TicketClassification</code> and the template are Article 6's, unchanged, composed with the same pipe operator as everything else. Two details matter. <code>method="json_schema"</code> is Article 6's fix: without it, <code>ChatAnthropic</code> implements structured output as a forced tool call, which Claude Opus 5.5 and Fable 5.1 reject outright, so this keeps triage working if the model is ever upgraded. And the chain is built by <code>build_triage</code> rather than at import time, for the same reason as <code>make_search_docs</code>: the model, and the network calls it implies, are the caller's choice. <code>main.py</code> runs triage first on every incoming message and flags anything high-priority for a human, before the agent handles the reply.</p>
+<p><code>TicketClassification</code> and the template are Article 6's, unchanged, joined with the same pipe operator as everything else. Two details matter:</p>
+<ul>
+<li><code>method="json_schema"</code> is Article 6's fix. Without it, <code>ChatAnthropic</code> does structured output with a forced tool call, which some of Anthropic's newest top models, such as Claude Opus 5.5, refuse. So this keeps triage working if you upgrade the model later.</li>
+<li>The chain is built by <code>build_triage</code>, not when the file is imported, for the same reason as <code>make_search_docs</code>: the model, and the network calls it brings, are the caller's choice.</li>
+</ul>
+<p><code>main.py</code> runs triage first on every incoming message and flags anything high-priority for a human, before the agent writes its reply.</p>
 <h2 id="assistant-py-articles-13-and-14"><code>assistant.py</code>: Articles 13 and 14</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_agent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents.middleware</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCallLimitMiddleware</span><span class="p">,</span> <span class="n">SummarizationMiddleware</span>
@@ -533,10 +752,10 @@ th:first-child, td:first-child { width: 20%; }
 <span class="kn">from</span><span class="w"> </span><span class="nn">tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_subscription_status</span><span class="p">,</span> <span class="n">make_search_docs</span>
 
 <span class="n">SYSTEM_PROMPT</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="s2">&quot;You are a helpful assistant for Tidewave. Use search_docs for &quot;</span>
-    <span class="s2">&quot;questions about features, plans, or policies. Use &quot;</span>
-    <span class="s2">&quot;check_subscription_status for questions about a specific &quot;</span>
-    <span class="s2">&quot;customer&#39;s account; ask for their email if you don&#39;t have it.&quot;</span>
+    <span class="s2">"You are a helpful assistant for Tidewave. Use search_docs for "</span>
+    <span class="s2">"questions about features, plans, or policies. Use "</span>
+    <span class="s2">"check_subscription_status for questions about a specific "</span>
+    <span class="s2">"customer's account; ask for their email if you don't have it."</span>
 <span class="p">)</span>
 
 
@@ -553,21 +772,25 @@ th:first-child, td:first-child { width: 20%; }
         <span class="n">system_prompt</span><span class="o">=</span><span class="n">SYSTEM_PROMPT</span><span class="p">,</span>
         <span class="n">middleware</span><span class="o">=</span><span class="p">[</span>
             <span class="n">ModelCallLimitMiddleware</span><span class="p">(</span><span class="n">run_limit</span><span class="o">=</span><span class="mi">6</span><span class="p">),</span>
-            <span class="n">SummarizationMiddleware</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">trigger</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;messages&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;messages&quot;</span><span class="p">,</span> <span class="mi">20</span><span class="p">)),</span>
+            <span class="n">SummarizationMiddleware</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">trigger</span><span class="o">=</span><span class="p">(</span><span class="s2">"messages"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"messages"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)),</span>
         <span class="p">],</span>
         <span class="n">checkpointer</span><span class="o">=</span><span class="n">checkpointer</span> <span class="ow">or</span> <span class="n">InMemorySaver</span><span class="p">(),</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;tidewave_assistant&quot;</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"tidewave_assistant"</span><span class="p">,</span>
     <span class="p">)</span></code></pre></div>
-<p><code>create_agent</code> from Article 13, with two tools instead of one and <code>InMemorySaver</code> providing the <code>checkpointer</code>-based memory Article 8 pointed toward. The rest comes straight from Article 13's middleware section:</p>
-<ul><li><strong><code>ModelCallLimitMiddleware(run_limit=6)</code></strong> caps each <code>invoke()</code> at six model calls. A normal answer here takes two or three, so this only fires when something has gone wrong, a model stuck re-calling a tool, instead of leaving LangGraph's roughly 10,000-step default as the only stop.</li><li><strong><code>SummarizationMiddleware</code></strong> is Article 8's history-growth problem, solved the agent way. Once a thread passes 40 messages, older ones are condensed into a summary by the same model and the most recent 20 are kept as they are. Tested with the thresholds turned down to 6 and 4: after a few turns, each thread's history stayed at six messages instead of growing, a summary message first.</li><li><strong><code>name="tidewave_assistant"</code></strong> is Article 14's detail: it names the root of every trace, so these runs are easy to find in LangSmith.</li></ul>
-<p>The system prompt is the one piece of writing in the project that isn't lifted from an earlier article, and it earns its place: with two tools, the model benefits from being told what each is for, the same lesson Article 12 made about a tool's docstring, applied to the assistant's own instructions. Its last clause, asking for an email when there isn't one, matters more than it looks, and the section on what this project leaves out comes back to it.</p>
+<p>This is <code>create_agent</code> from Article 13, with two tools instead of one, and <code>InMemorySaver</code> giving it the checkpointer-based memory that Article 8 pointed towards. The rest comes straight from Article 13's middleware section:</p>
+<ul>
+<li><strong><code>ModelCallLimitMiddleware(run_limit=6)</code></strong> allows at most six model calls per <code>invoke()</code>. A normal answer takes two or three, so this only stops a run when something has gone wrong, such as a model stuck calling a tool again and again. Without it, LangGraph's default limit of about 10,000 steps would be the only stop.</li>
+<li><strong><code>SummarizationMiddleware</code></strong> solves Article 8's "history grows forever" problem, the agent way. Once a thread passes 40 messages, the older ones are condensed into a summary by the same model, and the most recent 20 are kept as they are. When this was tested with the limits lowered to 6 and 4, each thread's history stayed at six messages after a few turns, with a summary message first, instead of growing.</li>
+<li><strong><code>name="tidewave_assistant"</code></strong> is Article 14's detail: it names the top of every trace, so these runs are easy to find in LangSmith.</li>
+</ul>
+<p>The system prompt is the one piece of writing in the project that does not come from an earlier article, and it earns its place. With two tools, the model does better when it is told what each tool is for. It is the same lesson Article 12 taught about a tool's docstring, applied to the assistant's own instructions. Its last part, "ask for their email if you don't have it", matters more than it looks. The section on what this project leaves out comes back to it.</p>
 <h2 id="main-py-article-14-and-the-entry-point"><code>main.py</code>: Article 14, and the entry point</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 
 <span class="n">load_dotenv</span><span class="p">()</span>
-<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;LANGSMITH_TRACING&quot;</span><span class="p">,</span> <span class="s2">&quot;true&quot;</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"LANGSMITH_TRACING"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">assistant</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_assistant</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">knowledge_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_retriever</span>
@@ -575,33 +798,41 @@ th:first-child, td:first-child { width: 20%; }
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">agent</span> <span class="o">=</span> <span class="n">build_assistant</span><span class="p">(</span><span class="n">retriever</span><span class="o">=</span><span class="n">build_retriever</span><span class="p">(</span><span class="n">persist_directory</span><span class="o">=</span><span class="s2">&quot;.chroma&quot;</span><span class="p">))</span>
+    <span class="n">agent</span> <span class="o">=</span> <span class="n">build_assistant</span><span class="p">(</span><span class="n">retriever</span><span class="o">=</span><span class="n">build_retriever</span><span class="p">(</span><span class="n">persist_directory</span><span class="o">=</span><span class="s2">".chroma"</span><span class="p">))</span>
     <span class="n">triage</span> <span class="o">=</span> <span class="n">build_triage</span><span class="p">()</span>
-    <span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;thread_id&quot;</span><span class="p">:</span> <span class="s2">&quot;customer-sam&quot;</span><span class="p">}}</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"configurable"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"thread_id"</span><span class="p">:</span> <span class="s2">"customer-sam"</span><span class="p">}}</span>
 
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;You: &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;quit&quot;</span><span class="p">,</span> <span class="s2">&quot;exit&quot;</span><span class="p">):</span>
+        <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"You: "</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"quit"</span><span class="p">,</span> <span class="s2">"exit"</span><span class="p">):</span>
             <span class="k">break</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">user_input</span><span class="p">:</span>
             <span class="k">continue</span>
 
-        <span class="n">classification</span> <span class="o">=</span> <span class="n">triage</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
-        <span class="k">if</span> <span class="n">classification</span><span class="o">.</span><span class="n">priority</span> <span class="o">==</span> <span class="s2">&quot;high&quot;</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[escalation] </span><span class="si">{</span><span class="n">classification</span><span class="o">.</span><span class="n">category</span><span class="si">}</span><span class="s2">, high priority: </span><span class="si">{</span><span class="n">classification</span><span class="o">.</span><span class="n">summary</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">classification</span> <span class="o">=</span> <span class="n">triage</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"message"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
+        <span class="k">if</span> <span class="n">classification</span><span class="o">.</span><span class="n">priority</span> <span class="o">==</span> <span class="s2">"high"</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[escalation] </span><span class="si">{</span><span class="n">classification</span><span class="o">.</span><span class="n">category</span><span class="si">}</span><span class="s2">, high priority: </span><span class="si">{</span><span class="n">classification</span><span class="o">.</span><span class="n">summary</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="n">result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
-            <span class="p">{</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">user_input</span><span class="p">}]},</span>
+            <span class="p">{</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">}]},</span>
             <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Assistant:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Assistant:"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">main</span><span class="p">()</span></code></pre></div>
-<p><code>os.environ.setdefault("LANGSMITH_TRACING", "true")</code> is the only line in the project dedicated to observability, and Article 14 is why one line is enough: every model call, every tool execution inside <code>agent.invoke()</code>, and triage's own model call all get traced, because all of it is built on <code>Runnable</code>. It sits right after <code>load_dotenv()</code> and before any project import, so tracing is switched on before anything runs, and <code>setdefault</code> means a <code>LANGSMITH_TRACING=false</code> in <code>.env</code> still wins. Expect two traces per message in LangSmith, one for triage and one rooted at <code>tidewave_assistant</code>, since they're two separate <code>invoke()</code> calls.</p>
-<p>The reply is printed with <code>.text</code>, not <code>.content</code>, the Article 5 rule: Claude's messages carry thinking blocks, so <code>.content</code> is a list, and printing it would dump raw blocks at the customer. <code>build_retriever(persist_directory=".chroma")</code> is where the saved index comes from. Wrapping everything in <code>main()</code> behind <code>if __name__ == "__main__":</code> means importing <code>main.py</code>, from a test, say, doesn't start an input loop.</p>
+<div class="walkthrough"><p class="wt-label">What it does, step by step</p><ul>
+<li><code>load_dotenv()</code> loads your keys, then <code>os.environ.setdefault("LANGSMITH_TRACING", "true")</code> switches tracing on. It is the only line in the project about observability, and Article 14 explains why one line is enough: every model call, every tool run inside <code>agent.invoke()</code> and triage's own model call are all traced, because everything is built on <code>Runnable</code>. It comes before the project imports, so tracing is on before anything runs. <code>setdefault</code> only sets the value if it is not already set, so a <code>LANGSMITH_TRACING=false</code> in <code>.env</code> still wins.</li>
+<li><code>main()</code> builds the agent (with the vector store saved in a folder called <code>.chroma</code>) and the triage chain, and uses one <code>thread_id</code> for the whole conversation.</li>
+<li>The <code>while True</code> loop is the same shape as Article 2's chat loop. For each message, triage runs first and prints an <code>[escalation]</code> line for urgent ones. Then the agent answers.</li>
+<li>The reply is printed with <code>.text</code>, not <code>.content</code>, following Article 5's rule: Claude's messages carry thinking blocks, so <code>.content</code> is a list, and printing it would show raw blocks to the customer.</li>
+<li><code>if __name__ == "__main__":</code> means <code>main()</code> only runs when you start this file directly. Importing <code>main.py</code> (from a test, for example) does not start the input loop.</li>
+</ul></div>
+
+<p>Expect two traces per message in LangSmith: one for triage and one named <code>tidewave_assistant</code>, because they are two separate <code>invoke()</code> calls.</p>
 <h2 id="setup-files">Setup files</h2>
+<p><code>requirements.txt</code>:</p>
 <div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>langchain&gt;=1.4
 langchain-anthropic&gt;=1.7
 langchain-openai&gt;=1.6
@@ -610,18 +841,32 @@ langchain-text-splitters&gt;=1.1
 langsmith&gt;=0.14
 python-dotenv&gt;=1.0
 pytest&gt;=8.0</code></pre></div>
-<div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>ANTHROPIC_API_KEY=sk-ant-...
+<p><code>.env.example</code>:</p>
+<div class="code"><div class="code-head"><span class="code-lang">.env</span><button class="copy-btn" type="button">Copy</button></div><pre><code>ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...
 LANGSMITH_API_KEY=lsv2_...
 LANGSMITH_PROJECT=tidewave-assistant</code></pre></div>
-<p><code>pip install -r requirements.txt</code>, copy <code>.env.example</code> to <code>.env</code> with real keys, and <code>python main.py</code> starts the assistant. <code>langgraph</code> isn't listed because <code>langchain</code> already depends on it (Article 13). Three keys for three separate concerns: Anthropic for chat, OpenAI for embeddings, LangSmith for traces.</p>
+<p><code>langgraph</code> is not listed because <code>langchain</code> already depends on it (Article 13). There are three keys for three separate jobs: Anthropic for chat, OpenAI for embeddings and LangSmith for traces.</p>
+<h2 id="running-it-yourself">Running it yourself</h2>
+<ol>
+<li>Use <strong>Python 3.11 or newer</strong>. Check with <code>python --version</code>.</li>
+<li>In the <code>tidewave_assistant</code> folder, create and activate a <em>virtual environment</em>, a private set of packages for this project: <code>python -m venv .venv</code>, then <code>source .venv/bin/activate</code> on macOS or Linux, or <code>.venv\Scripts\activate</code> on Windows.</li>
+<li>Install the packages: <code>pip install -r requirements.txt</code>.</li>
+<li>Copy <code>.env.example</code> to a new file called <code>.env</code> and put your real keys in it.</li>
+<li>Start the assistant: <code>python main.py</code>. Type <code>quit</code> to stop.</li>
+</ol>
+<p>A short session looks something like this (illustrative: a real model's wording will differ every time):</p>
+<div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>You: How do refunds work?
+Assistant: Tidewave refunds accidental duplicate charges or billing errors on its side. Send your request to billing@tidewave.example within 30 days of the charge. Partial months after a downgrade aren't refunded.
+You: What's my subscription status? My email is sam@example.com
+Assistant: You're on the Team plan, it's active, and your next billing date is 2026-09-15.</code></pre></div>
 <h2 id="running-it-for-real-the-test-suite">Running it for real: the test suite</h2>
-<p>Two of this project's three services, Anthropic and OpenAI, need real API keys. Proving the seven modules actually connect, not just read like they should, means standing in for exactly three decisions: which tool the agent calls, how triage classifies a message, and what a text's embedding vector is. Those stand-ins live in one file, used only by the tests:</p>
-<div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="sd">&quot;&quot;&quot;Stand-ins that let the whole project run with no API keys.</span>
+<p>Two of the project's three services, Anthropic and OpenAI, need real API keys. The tests need to prove that the seven modules really connect, and do not just <em>look</em> as if they should. So they replace exactly three decisions with stand-ins: which tool the agent calls, how triage classifies a message, and what a text's embedding vector is. In testing, such stand-ins are often called <strong>test doubles</strong> or <strong>fakes</strong>. They live in one file, used only by the tests:</p>
+<div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="sd">"""Stand-ins that let the whole project run with no API keys.</span>
 
 <span class="sd">Each one replaces exactly one external decision: which tool to call,</span>
-<span class="sd">how to classify a message, or what a text&#39;s embedding vector is.</span>
-<span class="sd">Everything else in the project runs unmodified.&quot;&quot;&quot;</span>
+<span class="sd">how to classify a message, or what a text's embedding vector is.</span>
+<span class="sd">Everything else in the project runs unmodified."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
@@ -634,15 +879,15 @@ LANGSMITH_PROJECT=tidewave-assistant</code></pre></div>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">triage</span><span class="w"> </span><span class="kn">import</span> <span class="n">TicketClassification</span>
 
-<span class="n">VOCAB</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;plan&quot;</span><span class="p">,</span> <span class="s2">&quot;bill&quot;</span><span class="p">,</span> <span class="s2">&quot;refund&quot;</span><span class="p">,</span> <span class="s2">&quot;team&quot;</span><span class="p">,</span> <span class="s2">&quot;enterprise&quot;</span><span class="p">,</span> <span class="s2">&quot;project&quot;</span><span class="p">,</span> <span class="s2">&quot;slack&quot;</span><span class="p">]</span>
+<span class="n">VOCAB</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"plan"</span><span class="p">,</span> <span class="s2">"bill"</span><span class="p">,</span> <span class="s2">"refund"</span><span class="p">,</span> <span class="s2">"team"</span><span class="p">,</span> <span class="s2">"enterprise"</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">,</span> <span class="s2">"slack"</span><span class="p">]</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">ToyEmbeddings</span><span class="p">(</span><span class="n">Embeddings</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Article 10&#39;s normalized bag-of-words vectorizer.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Article 10's normalized bag-of-words vectorizer."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_vectorize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-        <span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;s&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;s&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">w</span>
-                 <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;[a-z]+&quot;</span><span class="p">,</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">())]</span>
+        <span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">w</span>
+                 <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z]+"</span><span class="p">,</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">())]</span>
         <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
         <span class="n">vec</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">VOCAB</span><span class="p">]</span>
         <span class="n">norm</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">vec</span><span class="p">))</span>
@@ -656,65 +901,72 @@ LANGSMITH_PROJECT=tidewave-assistant</code></pre></div>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">FakeAssistantModel</span><span class="p">(</span><span class="n">BaseChatModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Picks a tool by keyword in the latest question, then answers with</span>
-<span class="sd">    the tool&#39;s result. A real model reasons about which tool to call;</span>
+<span class="w">    </span><span class="sd">"""Picks a tool by keyword in the latest question, then answers with</span>
+<span class="sd">    the tool's result. A real model reasons about which tool to call;</span>
 <span class="sd">    this picks deterministically so the run is reproducible. Only the</span>
 <span class="sd">    most recent message is checked for a tool result, so a stale one</span>
-<span class="sd">    from an earlier turn in the same thread isn&#39;t mistaken for a fresh</span>
-<span class="sd">    answer.&quot;&quot;&quot;</span>
+<span class="sd">    from an earlier turn in the same thread isn't mistaken for a fresh</span>
+<span class="sd">    answer."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">run_manager</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ChatResult</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">messages</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">ToolMessage</span><span class="p">):</span>
-            <span class="n">message</span> <span class="o">=</span> <span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Here&#39;s what I found: </span><span class="si">{</span><span class="n">messages</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Here's what I found: </span><span class="si">{</span><span class="n">messages</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">ChatResult</span><span class="p">(</span><span class="n">generations</span><span class="o">=</span><span class="p">[</span><span class="n">ChatGeneration</span><span class="p">(</span><span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">)])</span>
 
         <span class="n">turn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">HumanMessage</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">)</span>
         <span class="n">question</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">content</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">HumanMessage</span><span class="p">))</span>
-        <span class="k">if</span> <span class="s2">&quot;subscription&quot;</span> <span class="ow">in</span> <span class="n">question</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">or</span> <span class="s2">&quot;status&quot;</span> <span class="ow">in</span> <span class="n">question</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
-            <span class="n">name</span><span class="p">,</span> <span class="n">args</span> <span class="o">=</span> <span class="s2">&quot;check_subscription_status&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;customer_email&quot;</span><span class="p">:</span> <span class="s2">&quot;sam@example.com&quot;</span><span class="p">}</span>
+        <span class="k">if</span> <span class="s2">"subscription"</span> <span class="ow">in</span> <span class="n">question</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">or</span> <span class="s2">"status"</span> <span class="ow">in</span> <span class="n">question</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+            <span class="n">name</span><span class="p">,</span> <span class="n">args</span> <span class="o">=</span> <span class="s2">"check_subscription_status"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"customer_email"</span><span class="p">:</span> <span class="s2">"sam@example.com"</span><span class="p">}</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">name</span><span class="p">,</span> <span class="n">args</span> <span class="o">=</span> <span class="s2">&quot;search_docs&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;query&quot;</span><span class="p">:</span> <span class="n">question</span><span class="p">}</span>
-        <span class="n">tool_call</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">&quot;args&quot;</span><span class="p">:</span> <span class="n">args</span><span class="p">,</span> <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;call_</span><span class="si">{</span><span class="n">turn</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;tool_call&quot;</span><span class="p">}</span>
-        <span class="k">return</span> <span class="n">ChatResult</span><span class="p">(</span><span class="n">generations</span><span class="o">=</span><span class="p">[</span><span class="n">ChatGeneration</span><span class="p">(</span><span class="n">message</span><span class="o">=</span><span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">tool_calls</span><span class="o">=</span><span class="p">[</span><span class="n">tool_call</span><span class="p">]))])</span>
+            <span class="n">name</span><span class="p">,</span> <span class="n">args</span> <span class="o">=</span> <span class="s2">"search_docs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"query"</span><span class="p">:</span> <span class="n">question</span><span class="p">}</span>
+        <span class="n">tool_call</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"args"</span><span class="p">:</span> <span class="n">args</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"call_</span><span class="si">{</span><span class="n">turn</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"tool_call"</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">ChatResult</span><span class="p">(</span><span class="n">generations</span><span class="o">=</span><span class="p">[</span><span class="n">ChatGeneration</span><span class="p">(</span><span class="n">message</span><span class="o">=</span><span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">tool_calls</span><span class="o">=</span><span class="p">[</span><span class="n">tool_call</span><span class="p">]))])</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">bind_tools</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_llm_type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;fake-assistant-model&quot;</span>
+        <span class="k">return</span> <span class="s2">"fake-assistant-model"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_classify</span><span class="p">(</span><span class="n">prompt_value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TicketClassification</span><span class="p">:</span>
     <span class="n">message</span> <span class="o">=</span> <span class="n">prompt_value</span><span class="o">.</span><span class="n">to_messages</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-    <span class="n">urgent</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">message</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;asap&quot;</span><span class="p">,</span> <span class="s2">&quot;immediately&quot;</span><span class="p">,</span> <span class="s2">&quot;urgent&quot;</span><span class="p">))</span>
-    <span class="n">is_billing</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">message</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;charge&quot;</span><span class="p">,</span> <span class="s2">&quot;refund&quot;</span><span class="p">,</span> <span class="s2">&quot;billing&quot;</span><span class="p">,</span> <span class="s2">&quot;payment&quot;</span><span class="p">))</span>
+    <span class="n">urgent</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">message</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"asap"</span><span class="p">,</span> <span class="s2">"immediately"</span><span class="p">,</span> <span class="s2">"urgent"</span><span class="p">))</span>
+    <span class="n">is_billing</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">message</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"charge"</span><span class="p">,</span> <span class="s2">"refund"</span><span class="p">,</span> <span class="s2">"billing"</span><span class="p">,</span> <span class="s2">"payment"</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">TicketClassification</span><span class="p">(</span>
-        <span class="n">category</span><span class="o">=</span><span class="s2">&quot;billing&quot;</span> <span class="k">if</span> <span class="n">is_billing</span> <span class="k">else</span> <span class="s2">&quot;other&quot;</span><span class="p">,</span>
-        <span class="n">priority</span><span class="o">=</span><span class="s2">&quot;high&quot;</span> <span class="k">if</span> <span class="p">(</span><span class="n">urgent</span> <span class="ow">and</span> <span class="n">is_billing</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;low&quot;</span><span class="p">,</span>
+        <span class="n">category</span><span class="o">=</span><span class="s2">"billing"</span> <span class="k">if</span> <span class="n">is_billing</span> <span class="k">else</span> <span class="s2">"other"</span><span class="p">,</span>
+        <span class="n">priority</span><span class="o">=</span><span class="s2">"high"</span> <span class="k">if</span> <span class="p">(</span><span class="n">urgent</span> <span class="ow">and</span> <span class="n">is_billing</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"low"</span><span class="p">,</span>
         <span class="n">summary</span><span class="o">=</span><span class="n">message</span><span class="p">[:</span><span class="mi">60</span><span class="p">],</span>
     <span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">FakeTriageModel</span><span class="p">(</span><span class="n">BaseChatModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Keyword matching in place of a real model reading the message.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Keyword matching in place of a real model reading the message."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">messages</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">run_manager</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ChatResult</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">&quot;only used through with_structured_output&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"only used through with_structured_output"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">with_structured_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">schema</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">RunnableLambda</span><span class="p">(</span><span class="n">_classify</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_llm_type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;fake-triage-model&quot;</span></code></pre></div>
-<p><code>ToyEmbeddings</code> is Article 10's normalized toy vectorizer, <code>FakeAssistantModel</code> is Article 13's <code>FakeAgentModel</code> grown to route between two tools, and <code>FakeTriageModel</code> returns a keyword-matching classifier from <code>with_structured_output</code>, the one method <code>build_triage</code> calls on it. <code>FakeAssistantModel</code> gives each turn's tool call its own id, <code>call_1</code>, <code>call_2</code>, since ids should be unique within a thread. The tests import everything else from the real, unmodified modules:</p>
+        <span class="k">return</span> <span class="s2">"fake-triage-model"</span></code></pre></div>
+<div class="walkthrough"><p class="wt-label">What the three fakes are</p><ul>
+<li><code>ToyEmbeddings</code> is Article 10's normalised toy vectoriser.</li>
+<li><code>FakeAssistantModel</code> is Article 13's <code>FakeAgentModel</code>, grown to choose between two tools by looking for keywords: questions mentioning "subscription" or "status" go to <code>check_subscription_status</code>, everything else goes to <code>search_docs</code>. It gives each turn's tool call its own id (<code>call_1</code>, <code>call_2</code>), because ids should be unique within a thread.</li>
+<li><code>FakeTriageModel</code> returns a keyword-matching classifier from <code>with_structured_output</code>, the one method <code>build_triage</code> calls on it.</li>
+</ul></div>
+
+<p>The tests import everything else from the real, unchanged modules. <code>tests/conftest.py</code> is a special file that <strong>pytest</strong> (Python's most popular testing tool) runs first. Here it tells Python where to find the project's modules:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="n">ROOT</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span>
 <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span><span class="p">))</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">&quot;tests&quot;</span><span class="p">))</span></code></pre></div>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"tests"</span><span class="p">))</span></code></pre></div>
+<p>And <code>tests/test_assistant.py</code> holds the tests themselves. Each function whose name starts with <code>test_</code> is one check, and each <code>assert</code> line says "this must be true, or the test fails":</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 
@@ -726,69 +978,76 @@ LANGSMITH_PROJECT=tidewave-assistant</code></pre></div>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_subscription_status</span><span class="p">,</span> <span class="n">make_search_docs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">triage</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_triage</span>
 
-<span class="n">DOCS</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;tidewave_docs&quot;</span><span class="p">)</span>
+<span class="n">DOCS</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"tidewave_docs"</span><span class="p">)</span>
 
 
-<span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="s2">&quot;module&quot;</span><span class="p">)</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="s2">"module"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">retriever</span><span class="p">():</span>
     <span class="k">return</span> <span class="n">build_retriever</span><span class="p">(</span><span class="n">DOCS</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="n">ToyEmbeddings</span><span class="p">())</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_retriever_finds_refund_policy</span><span class="p">(</span><span class="n">retriever</span><span class="p">):</span>
-    <span class="n">docs</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;How do refunds work?&quot;</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="s2">&quot;## Refunds&quot;</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">page_content</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">retriever</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"How do refunds work?"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="s2">"## Refunds"</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">page_content</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_search_docs_tool</span><span class="p">(</span><span class="n">retriever</span><span class="p">):</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">make_search_docs</span><span class="p">(</span><span class="n">retriever</span><span class="p">)</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;query&quot;</span><span class="p">:</span> <span class="s2">&quot;How do refunds work?&quot;</span><span class="p">})</span>
-    <span class="k">assert</span> <span class="s2">&quot;billing@tidewave.example&quot;</span> <span class="ow">in</span> <span class="n">result</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">make_search_docs</span><span class="p">(</span><span class="n">retriever</span><span class="p">)</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"query"</span><span class="p">:</span> <span class="s2">"How do refunds work?"</span><span class="p">})</span>
+    <span class="k">assert</span> <span class="s2">"billing@tidewave.example"</span> <span class="ow">in</span> <span class="n">result</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_subscription_tool_normalizes_email</span><span class="p">():</span>
-    <span class="k">assert</span> <span class="n">check_subscription_status</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;customer_email&quot;</span><span class="p">:</span> <span class="s2">&quot; Sam@Example.com &quot;</span><span class="p">})</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;Team plan&quot;</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">check_subscription_status</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;customer_email&quot;</span><span class="p">:</span> <span class="s2">&quot;nobody@example.com&quot;</span><span class="p">})</span> <span class="o">==</span> <span class="s2">&quot;No account found for that email.&quot;</span>
+    <span class="k">assert</span> <span class="n">check_subscription_status</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"customer_email"</span><span class="p">:</span> <span class="s2">" Sam@Example.com "</span><span class="p">})</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Team plan"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">check_subscription_status</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"customer_email"</span><span class="p">:</span> <span class="s2">"nobody@example.com"</span><span class="p">})</span> <span class="o">==</span> <span class="s2">"No account found for that email."</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_triage_flags_urgent_billing</span><span class="p">():</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">build_triage</span><span class="p">(</span><span class="n">FakeTriageModel</span><span class="p">())</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;My card was charged twice this month, I need a refund ASAP.&quot;</span><span class="p">}</span>
+        <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"My card was charged twice this month, I need a refund ASAP."</span><span class="p">}</span>
     <span class="p">)</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">priority</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">&quot;billing&quot;</span><span class="p">,</span> <span class="s2">&quot;high&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">priority</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"billing"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_agent_routes_and_remembers</span><span class="p">(</span><span class="n">retriever</span><span class="p">):</span>
     <span class="n">agent</span> <span class="o">=</span> <span class="n">build_assistant</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">FakeAssistantModel</span><span class="p">(),</span> <span class="n">retriever</span><span class="o">=</span><span class="n">retriever</span><span class="p">)</span>
-    <span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;thread_id&quot;</span><span class="p">:</span> <span class="s2">&quot;customer-sam&quot;</span><span class="p">}}</span>
-    <span class="n">first</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;How do refunds work?&quot;</span><span class="p">}]},</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
-    <span class="n">second</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;What&#39;s my subscription status?&quot;</span><span class="p">}]},</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"configurable"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"thread_id"</span><span class="p">:</span> <span class="s2">"customer-sam"</span><span class="p">}}</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"How do refunds work?"</span><span class="p">}]},</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">second</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"What's my subscription status?"</span><span class="p">}]},</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 
-    <span class="n">tools_called</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">second</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">&quot;tool&quot;</span><span class="p">]</span>
-    <span class="k">assert</span> <span class="n">tools_called</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;search_docs&quot;</span><span class="p">,</span> <span class="s2">&quot;check_subscription_status&quot;</span><span class="p">]</span>
-    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">second</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">])</span> <span class="o">==</span> <span class="mi">8</span>
-    <span class="k">assert</span> <span class="s2">&quot;Team plan&quot;</span> <span class="ow">in</span> <span class="n">second</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>
+    <span class="n">tools_called</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">second</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">]</span> <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"tool"</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">tools_called</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"search_docs"</span><span class="p">,</span> <span class="s2">"check_subscription_status"</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">second</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">8</span>
+    <span class="k">assert</span> <span class="s2">"Team plan"</span> <span class="ow">in</span> <span class="n">second</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>
 
 
-<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">skipif</span><span class="p">(</span><span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;ANTHROPIC_API_KEY&quot;</span><span class="p">),</span> <span class="n">reason</span><span class="o">=</span><span class="s2">&quot;needs a real model&quot;</span><span class="p">)</span>
-<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">&quot;question, expected_tool&quot;</span><span class="p">,</span> <span class="p">[</span>
-    <span class="p">(</span><span class="s2">&quot;What does the Enterprise plan include?&quot;</span><span class="p">,</span> <span class="s2">&quot;search_docs&quot;</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">&quot;What&#39;s the status of my account? I&#39;m sam@example.com&quot;</span><span class="p">,</span> <span class="s2">&quot;check_subscription_status&quot;</span><span class="p">),</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">skipif</span><span class="p">(</span><span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">),</span> <span class="n">reason</span><span class="o">=</span><span class="s2">"needs a real model"</span><span class="p">)</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"question, expected_tool"</span><span class="p">,</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"What does the Enterprise plan include?"</span><span class="p">,</span> <span class="s2">"search_docs"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"What's the status of my account? I'm sam@example.com"</span><span class="p">,</span> <span class="s2">"check_subscription_status"</span><span class="p">),</span>
 <span class="p">])</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">test_live_tool_routing</span><span class="p">(</span><span class="n">retriever</span><span class="p">,</span> <span class="n">question</span><span class="p">,</span> <span class="n">expected_tool</span><span class="p">):</span>
     <span class="n">agent</span> <span class="o">=</span> <span class="n">build_assistant</span><span class="p">(</span><span class="n">retriever</span><span class="o">=</span><span class="n">retriever</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">question</span><span class="p">}]},</span>
-        <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;configurable&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;thread_id&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;routing-</span><span class="si">{</span><span class="n">expected_tool</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">}},</span>
+        <span class="p">{</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}]},</span>
+        <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"configurable"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"thread_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"routing-</span><span class="si">{</span><span class="n">expected_tool</span><span class="si">}</span><span class="s2">"</span><span class="p">}},</span>
     <span class="p">)</span>
-    <span class="k">assert</span> <span class="n">expected_tool</span> <span class="ow">in</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;messages&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">&quot;tool&quot;</span><span class="p">]</span></code></pre></div>
+    <span class="k">assert</span> <span class="n">expected_tool</span> <span class="ow">in</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">]</span> <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"tool"</span><span class="p">]</span></code></pre></div>
+<p>Two pytest features appear here. <code>@pytest.fixture</code> marks <code>retriever()</code> as a <strong>fixture</strong>: a piece of setup that pytest builds once (<code>scope="module"</code>) and hands to any test that lists <code>retriever</code> as an input. <code>@pytest.mark.skipif(...)</code> skips a test when a condition is true, here when there is no Anthropic key, and <code>@pytest.mark.parametrize</code> runs the same test once for each pair of inputs.</p>
 <p>Run from the project folder, with no API keys set:</p>
 <div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>$ pytest -q
 .....ss                                                                  [100%]
 5 passed, 2 skipped</code></pre></div>
-<p>What each passing test proves:</p>
-<ul><li><strong><code>test_retriever_finds_refund_policy</code></strong>: <code>documents.py</code> and <code>knowledge_base.py</code> load, split, embed, and index the real docs, and "How do refunds work?" ranks the Refunds section first.</li><li><strong><code>test_search_docs_tool</code></strong>: the retriever, <code>format_docs</code>, and <code>@tool</code> compose into a working tool that returns the actual refund policy text.</li><li><strong><code>test_subscription_tool_normalizes_email</code></strong>: the lookup and the email clean-up both work, including the not-found path.</li><li><strong><code>test_triage_flags_urgent_billing</code></strong>: <code>build_triage</code> wires the template to the structured-output classifier; "charged twice... refund ASAP" comes back billing, high priority.</li><li><strong><code>test_agent_routes_and_remembers</code></strong>: the whole agent. Two turns on one thread: the refund question calls <code>search_docs</code>, the status question calls <code>check_subscription_status</code>, and the second result holds all eight messages from both turns, because the checkpointer loaded the first turn before the second ran. No branching code anywhere chose those tools; the model did.</li></ul>
-<p>The two skipped tests are the live half of the suite. They build the assistant with the real <code>get_model()</code> and check that Claude itself routes an Enterprise-plan question to <code>search_docs</code> and an account question to <code>check_subscription_status</code>. Set <code>ANTHROPIC_API_KEY</code> and they run. They're a small, honest start on the evaluation idea from Article 14: fixed inputs, checked against expected behavior, run every time a prompt or model changes. A real evaluation set would have dozens of questions and live in LangSmith, but the idea is the same.</p>
+<p>Each dot is a passed test and each <code>s</code> is a skipped one. What each passing test proves:</p>
+<ul>
+<li><strong><code>test_retriever_finds_refund_policy</code></strong>: <code>documents.py</code> and <code>knowledge_base.py</code> load, split, embed and store the real documents, and "How do refunds work?" ranks the Refunds section first.</li>
+<li><strong><code>test_search_docs_tool</code></strong>: the retriever, <code>format_docs</code> and <code>@tool</code> fit together into a working tool that returns the actual refund policy text.</li>
+<li><strong><code>test_subscription_tool_normalizes_email</code></strong>: the lookup and the email clean-up both work, including the "not found" case.</li>
+<li><strong><code>test_triage_flags_urgent_billing</code></strong>: <code>build_triage</code> connects the template to the structured-output classifier, and "charged twice... refund ASAP" comes back as billing, high priority.</li>
+<li><strong><code>test_agent_routes_and_remembers</code></strong>: the whole agent. Two turns on one thread: the refund question calls <code>search_docs</code>, the status question calls <code>check_subscription_status</code>, and the second result holds all eight messages from both turns, because the checkpointer loaded the first turn before the second ran. No <code>if</code> statement in the project chose those tools; the model did.</li>
+</ul>
+<p>The two skipped tests are the <em>live</em> half of the suite. They build the assistant with the real <code>get_model()</code> and check that Claude itself sends an Enterprise-plan question to <code>search_docs</code> and an account question to <code>check_subscription_status</code>. Set <code>ANTHROPIC_API_KEY</code> and they run. They are a small, honest start on the evaluation idea from Article 14: fixed questions, checked against expected behaviour, run every time a prompt or model changes. A real evaluation set would have dozens of questions and live in LangSmith, but the idea is the same.</p>
 <h2 id="what-one-message-actually-costs">What one message actually costs</h2>
-<p>The tests prove the pieces connect. To check that <code>main.py</code> makes the right calls against real provider APIs, it was also run end to end against stand-ins that accept or reject requests by each provider's documented September 2026 rules: Claude Sonnet 5, which rejects sampling parameters and requires its thinking blocks to be sent back unmodified during tool use; GPT-5.5; and Gemini 3.8 Flash. The CLI completed both turns on all three, switching providers through nothing but <code>get_model()</code>'s argument. The calls it made, in order, on first start with Claude:</p>
+<p>The tests prove the pieces connect. To check that <code>main.py</code> makes the right calls to real provider APIs, it was also run from start to finish against stand-ins. These stand-ins accept or reject requests according to each provider's documented rules at the time of writing (September 2026). There were three of them: Claude Sonnet 5 (which rejects sampling settings and requires its thinking blocks to be sent back unchanged during tool use), GPT-5.5 and Gemini 3.8 Flash. The program completed both turns with all three, switching providers through nothing but <code>get_model()</code>'s argument. These are the calls it made, in order, on the first start with Claude:</p>
 <div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>openai: embeddings (every chunk, once, at startup)
 anthropic: triage, structured output
 anthropic: tool request -&gt; search_docs
@@ -798,70 +1057,52 @@ anthropic: triage, structured output
 anthropic: tool request -&gt; check_subscription_status
 anthropic: final answer</code></pre></div>
 <div class="figure">
-  <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
-    <rect x="10" y="20" width="270" height="40" rx="6" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="145" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#1A1F2B">"My card was charged twice..."</text>
-
-    <path d="M145 60 L145 86" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowC2)"/>
-
-    <rect x="30" y="87" width="230" height="40" rx="6" fill="#8A5A9E" fill-opacity="0.10" stroke="#8A5A9E" stroke-width="1.5"/>
-    <text x="145" y="111" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#8A5A9E">triage.invoke() (triage.py)</text>
-
-    <text x="145" y="145" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#8A5A9E" font-style="italic">[escalation] billing, high priority</text>
-
-    <rect x="340" y="20" width="270" height="40" rx="6" fill="#1E8A72" fill-opacity="0.10" stroke="#1E8A72" stroke-width="1.5"/>
-    <text x="475" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E8A72">agent.invoke() (assistant.py)</text>
-
-    <path d="M475 60 L475 86" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowC2)"/>
-
-    <rect x="365" y="87" width="220" height="40" rx="6" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="475" y="111" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#A8712E">search_docs(query) (tools.py)</text>
-
-    <path d="M475 127 L475 153" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowC2)"/>
-
-    <rect x="345" y="154" width="260" height="40" rx="6" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="475" y="178" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3D4FE0">retriever | format_docs</text>
-
-    <text x="320" y="230" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">triage and the agent both run against the same</text>
-    <text x="320" y="248" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">message, independently, from the same main.py loop</text>
-
-    <defs>
-      <marker id="arrowC2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 2. One message, two independent paths: triage flags it for a human while the agent answers it, neither one blocking the other.</div>
+<svg viewbox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="40" rx="6" stroke="#E7E4F5" stroke-width="1.5" width="270" x="10" y="20"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" x="145" y="44">"My card was charged twice..."</text>
+<path d="M145 60 L145 86" marker-end="url(#arrowC2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#8A5A9E" fill-opacity="0.10" height="40" rx="6" stroke="#8A5A9E" stroke-width="1.5" width="230" x="30" y="87"></rect>
+<text fill="#8A5A9E" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="145" y="111">triage.invoke() (triage.py)</text>
+<text fill="#8A5A9E" font-family="Inter, sans-serif" font-size="11" font-style="italic" text-anchor="middle" x="145" y="145">[escalation] billing, high priority</text>
+<rect fill="#0891B2" fill-opacity="0.10" height="40" rx="6" stroke="#0891B2" stroke-width="1.5" width="270" x="340" y="20"></rect>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="475" y="44">agent.invoke() (assistant.py)</text>
+<path d="M475 60 L475 86" marker-end="url(#arrowC2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#EC4899" fill-opacity="0.10" height="40" rx="6" stroke="#EC4899" stroke-width="1.5" width="220" x="365" y="87"></rect>
+<text fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="475" y="111">search_docs(query) (tools.py)</text>
+<path d="M475 127 L475 153" marker-end="url(#arrowC2)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#7C3AED" fill-opacity="0.10" height="40" rx="6" stroke="#7C3AED" stroke-width="1.5" width="260" x="345" y="154"></rect>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="475" y="178">retriever | format_docs</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="230">triage and the agent both run against the same</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="248">message, independently, from the same main.py loop</text>
+<defs>
+<marker id="arrowC2" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 2. One message, two independent paths: triage flags it for a human while the agent answers it, neither one blocking the other.</div>
 </div>
-<div class="note"><p class="note-label">Cost note</p><p>Worth reading as a bill. Every customer message costs three model calls, one for triage and two for the agent's request-then-answer loop, plus an embedding call whenever the agent searches the docs. The startup embedding of every chunk happens once: on a second start, with <code>.chroma</code> already on disk, that first line disappeared. And triage is an entire model call spent on classification, so it's the natural first place to use a cheaper, faster model: <code>build_triage(get_model("anthropic:claude-haiku-4-5"))</code>.</p></div>
+<div class="note"><p class="note-label">Cost note</p><p>read that list like a bill. Every customer message costs three model calls (one for triage, and two for the agent's ask-then-answer loop), plus an embedding call whenever the agent searches the documents. Embedding every chunk at start-up happens only once: on a second start, with <code>.chroma</code> already saved on disk, that first line disappeared. And triage spends a whole model call on classification, so it is the natural first place to use a cheaper, faster model, for example <code>build_triage(get_model("anthropic:claude-haiku-5-5"))</code> with Anthropic's current Haiku model.</p></div>
 <h2 id="what-this-deliberately-leaves-out">What this deliberately leaves out</h2>
-<p>A few things a production support assistant needs aren't in this project, worth naming rather than pretending they're covered:</p>
-<ul><li><strong>Who the customer actually is.</strong> <code>check_subscription_status</code> looks up whatever email appears in the conversation, so anyone could type Sam's email and read Sam's account. In a real deployment, the customer's identity comes from your login system, and the tool looks up the signed-in account rather than trusting an email the model extracted from a chat message. That's also why the system prompt asks for an email instead of guessing: it keeps the demo honest, but it isn't authentication.</li><li><strong>Memory that survives a restart.</strong> <code>InMemorySaver</code> loses every thread when the process exits. Article 13's <code>SqliteSaver</code> or <code>PostgresSaver</code> is a constructor change in <code>build_assistant</code>.</li><li><strong>A human in the loop.</strong> Triage flags urgent billing messages, but nothing stops the agent from answering them anyway. <code>HumanInTheLoopMiddleware</code> (Article 13) could pause those runs for a person to approve.</li><li><strong>Raw provider SDKs</strong> (Articles 2 through 4): <code>api.openai.com</code> and <code>api.anthropic.com</code> appear nowhere in this project, and there are no manually managed message lists or hand-checked parameter ranges. That absence is the payoff of starting below the framework: everything those articles taught by hand is what <code>get_model()</code> and <code>create_agent</code> do underneath.</li></ul>
+<p>A real support assistant needs a few things this project does not have. It is better to name them than to pretend they are covered:</p>
+<ul>
+<li><strong>Knowing who the customer really is.</strong> <code>check_subscription_status</code> looks up whatever email appears in the conversation, so anyone could type Sam's email and read Sam's account. In a real system, the customer's identity comes from your login system, and the tool looks up the signed-in account instead of trusting an email the model found in a chat message. That is also why the system prompt asks for an email instead of guessing: it keeps the demo honest, but it is not real security.</li>
+<li><strong>Memory that survives a restart.</strong> <code>InMemorySaver</code> loses every thread when the program stops. Article 13's <code>SqliteSaver</code> or <code>PostgresSaver</code> is a one-line change in <code>build_assistant</code>.</li>
+<li><strong>A human in the loop.</strong> Triage flags urgent billing messages, but nothing stops the agent from answering them anyway. <code>HumanInTheLoopMiddleware</code> (Article 13) could pause those runs until a person approves.</li>
+<li><strong>Raw provider SDKs</strong> (Articles 2 to 4): <code>api.openai.com</code> and <code>api.anthropic.com</code> appear nowhere in this project, and there are no hand-managed message lists or hand-checked parameter ranges. That absence is the reward for starting below the framework: everything those articles taught by hand is what <code>get_model()</code> and <code>create_agent</code> do underneath.</li>
+</ul>
 <h2 id="the-whole-arc-looking-back">The whole arc, looking back</h2>
-<p>Article 1 opened with a claim worth checking against everything above: a framework's abstractions only really make sense once you've felt the problem they solve yourself. <code>get_model()</code> is one line because Articles 2 through 5 made you feel three SDKs disagree first. <code>search_docs</code> is a few lines because Articles 10 and 11 made you debug a vector store's wrong answer by hand first. <code>assistant.py</code> fits on one screen because Article 12 made you write the tool-calling loop yourself before <code>create_agent</code> was allowed to run it for you. Every short module in this project is short for a specific, earned reason, not because the underlying problem was ever simple.</p>
-<p class="closing">That's the series. Tidewave's assistant is a small project, deliberately, but every line in it does a job you watched get built, one article at a time, and the test suite means you can change any of it and know within seconds whether it still works.</p>
-
-      <nav class="pager" aria-label="Series navigation">
-        <a class="pager-card prev" href="article-14-langsmith-observability.html">
-          <span class="pager-label">&larr; Previous · Article 14</span>
-          <span class="pager-title">Observability with LangSmith</span>
-        </a>
-        <a class="pager-card next" href="article-01-genai-basics-langchain.html">
-          <span class="pager-label">Back to the start · Article 1 &rarr;</span>
-          <span class="pager-title">Generative AI basics, and where LangChain actually fits</span>
-        </a>
-      </nav>
-    </article>
-  </div>
+<p>Article 1 made a claim that is worth checking against everything above: a framework only really makes sense once you have felt, yourself, the problem it solves. <code>get_model()</code> is one line because Articles 2 to 5 first made you feel three SDKs disagree. <code>search_docs</code> is a few lines because Articles 10 and 11 first made you debug a vector store's wrong answer by hand. <code>assistant.py</code> fits on one screen because Article 12 made you write the tool-calling loop yourself before <code>create_agent</code> was allowed to run it for you. Every short module in this project is short for a specific, earned reason, not because the problem underneath was ever simple.</p>
+<h2 id="what-s-next">What's next</h2>
+<p class="closing">That is the series. Tidewave's assistant is a small project, on purpose, but every line in it does a job you watched being built, one article at a time. And thanks to the test suite, you can change any part of it and know within seconds whether it still works. From here, good next steps are a deeper look at LangGraph for custom agent workflows, and building your own version of this assistant for a real set of documents you care about.</p><nav aria-label="Series navigation" class="pager"><a class="pager-card prev" href="article-14-langsmith-observability.html"><span class="pager-label">← Previous · Article 14</span><span class="pager-title">Observability with LangSmith</span></a></nav></article>
+</div>
 </main>
-
 <footer class="site-footer">
-  <div class="site-footer-inner">
-    <span class="footer-mark">Learning LangChain</span>
-    <span>A hands-on, 15-part series on LangChain 1.x</span>
-  </div>
+<div class="site-footer-inner">
+<span class="footer-mark">Learning LangChain</span>
+<span>A hands-on, 15-part series on LangChain 1.x</span>
+</div>
 </footer>
-
 <script>
 (function () {
   var bar = document.getElementById('progressBar');
