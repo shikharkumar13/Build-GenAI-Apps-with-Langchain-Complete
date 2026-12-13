@@ -1,422 +1,706 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>The multi-provider landscape: Gemini, other providers, and a unified interface</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --accent: #3D4FE0;
-  --accent-dim: rgba(61,79,224,0.08);
-  --amber: #A8712E;
-  --amber-dim: rgba(168,113,46,0.09);
-  --teal: #1E8A72;
-  --bg: #FDFDFB;
-  --surface: #ffffff;
-  --code-bg: #F7F6F2;
-  --text: #1A1F2B;
-  --text-dim: #565F70;
-  --border: #E6E4DD;
-  --shadow-sm: 0 1px 2px rgba(26,31,43,0.04), 0 1px 1px rgba(26,31,43,0.03);
+  --ink: #14122B;
+  --ink-soft: #5B5A78;
+  --bg: #F7F6FD;
+  --surface: #FFFFFF;
+  --line: #E7E4F5;
+  --violet: #7C3AED;
+  --pink: #EC4899;
+  --orange: #F97316;
+  --cyan: #06B6D4;
+  --green: #10B981;
+  --grad: linear-gradient(115deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
+  --grad-cool: linear-gradient(115deg, #06B6D4, #7C3AED);
+  --shadow: 0 1px 2px rgba(20,18,43,0.05), 0 12px 32px -14px rgba(76,29,149,0.22);
+  --radius: 18px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Lora', serif;
+  background:
+    radial-gradient(900px 600px at 105% 30%, rgba(6,182,212,0.08), transparent 60%),
+    radial-gradient(800px 600px at -10% 70%, rgba(236,72,153,0.07), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
 
 .progress-bar {
-  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--amber));
-  z-index: 100;
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: var(--grad); z-index: 100;
+  box-shadow: 0 0 12px rgba(236,72,153,0.6);
 }
 
+/* Hero */
 .masthead {
-  background:
-    radial-gradient(900px 420px at 12% -15%, var(--accent-dim), transparent 60%),
-    radial-gradient(700px 360px at 100% -10%, var(--amber-dim), transparent 55%),
-    var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 60px 24px 46px;
+  position: relative; overflow: hidden;
+  background: #120B2E;
+  color: #fff;
+  padding: 76px 24px 120px;
 }
-.masthead-inner { max-width: 760px; margin: 0 auto; }
+.masthead::before {
+  content: ''; position: absolute; inset: -40%;
+  background:
+    radial-gradient(closest-side at 20% 30%, rgba(124,58,237,0.85), transparent),
+    radial-gradient(closest-side at 75% 25%, rgba(236,72,153,0.75), transparent),
+    radial-gradient(closest-side at 60% 85%, rgba(249,115,22,0.55), transparent),
+    radial-gradient(closest-side at 15% 90%, rgba(6,182,212,0.55), transparent);
+  filter: blur(30px);
+}
+.masthead::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.masthead-inner { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; }
 .masthead-top {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
 }
 .series-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent);
-  background: var(--accent-dim); border: 1px solid rgba(61,79,224,0.18);
-  border-radius: 999px; padding: 5px 14px 5px 6px;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #fff;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 6px 16px 6px 6px;
 }
 .series-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--accent); color: #fff;
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--grad); color: #fff;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
 }
-.masthead-meta { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim); }
+.masthead-meta {
+  font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 14px;
+}
 h1 {
-  font-family: 'Inter', sans-serif; font-size: clamp(30px, 4.6vw, 44px); font-weight: 800;
-  line-height: 1.14; letter-spacing: -0.015em; margin: 0 0 18px; color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 5.6vw, 60px);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+  margin: 0 0 22px; color: #fff;
+}
+.ornament {
+  width: 84px; height: 6px; border-radius: 6px; margin: 0 0 22px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6, #FB923C);
+  font-size: 0; overflow: hidden;
 }
 .dek {
-  font-family: 'Lora', serif; font-style: italic; font-size: 19px; line-height: 1.55;
-  color: var(--text-dim); max-width: 640px; margin: 0;
+  font-size: 19.5px; line-height: 1.6; font-weight: 400;
+  color: rgba(255,255,255,0.86); max-width: 660px; margin: 0;
 }
 
-.wrap { max-width: 952px; margin: 0 auto; padding: 56px 24px 0; }
-.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; }
+/* Layout: content card overlaps the hero */
+.wrap { max-width: 1060px; margin: -72px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.layout {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start;
+  background: var(--surface); border-radius: 28px; box-shadow: var(--shadow);
+  padding: 48px 48px 0;
+}
 
-.side-rail { position: sticky; top: 28px; align-self: start; }
-.side-rail-inner { border-left: 1px solid var(--border); padding-left: 20px; }
+.side-rail { position: sticky; top: 24px; align-self: start; }
+.side-rail-inner {
+  background: linear-gradient(180deg, #FAF8FF, #F4F1FE);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 16px 18px;
+}
 .side-rail-label {
-  font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 12px; padding-left: 8px;
 }
-.toc { display: flex; flex-direction: column; gap: 9px; margin: 0 0 24px; }
+.toc { display: flex; flex-direction: column; gap: 3px; margin: 0 0 4px; }
 .toc a {
-  display: block; font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.4;
-  color: var(--text-dim); text-decoration: none;
-  border-left: 2px solid transparent; padding-left: 12px; margin-left: -14px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  display: block; font-size: 13.5px; line-height: 1.4; font-weight: 500;
+  color: var(--ink-soft); text-decoration: none;
+  padding: 7px 10px; border-radius: 10px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.toc a.toc-sub { font-size: 12.5px; padding-left: 24px; color: #7A8190; }
-.toc a:hover { color: var(--text); }
-.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.side-rail-divider { height: 1px; background: var(--border); margin: 20px 0; }
-.mini-progress-track { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-bottom: 8px; }
-.mini-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: 3px; }
-.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+.toc a:hover { background: rgba(124,58,237,0.07); color: var(--ink); }
+.toc a.active {
+  color: #fff; background: var(--grad); font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(236,72,153,0.6);
+}
+.side-rail-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.mini-progress-track { height: 8px; border-radius: 8px; background: #E9E5FA; overflow: hidden; margin: 0 8px 8px; }
+.mini-progress-fill { height: 100%; background: var(--grad); border-radius: 8px; }
+.mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); padding-left: 8px; }
 
-.prose { min-width: 0; padding-bottom: 90px; counter-reset: section; }
+/* Prose */
+.prose { min-width: 0; padding-bottom: 72px; counter-reset: section; }
+.prose > p:first-of-type { font-size: 20px; line-height: 1.7; color: var(--ink); }
 .prose > p:first-of-type::first-letter {
-  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 3.4em; line-height: 0.85;
-  float: left; margin: 0.03em 0.09em 0 0; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 3.6em; line-height: 0.85; float: left; margin: 0.04em 0.1em 0 0;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 h2 {
+  --c1: #7C3AED; --c2: #EC4899;
   counter-increment: section;
-  font-family: 'Inter', sans-serif; font-size: 23px; font-weight: 700;
-  margin: 56px 0 18px; color: var(--text); scroll-margin-top: 24px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  margin: 68px 0 20px; color: var(--ink); scroll-margin-top: 24px;
 }
 h2::before {
   content: counter(section, decimal-leading-zero);
-  display: block; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 500;
-  letter-spacing: 0.1em; color: var(--accent); opacity: 0.6; margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-bottom: 14px; border-radius: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 8px 18px -8px var(--c2);
+  display: flex; width: 44px;
 }
-h3 {
-  font-family: 'Inter', sans-serif; font-size: 18.5px; font-weight: 700;
-  margin: 42px 0 14px; color: var(--text); scroll-margin-top: 24px;
-  display: flex; align-items: center; gap: 10px;
-}
-h3::before {
-  content: ''; width: 14px; height: 2px; border-radius: 2px;
-  background: var(--amber); flex: 0 0 auto;
-}
+.prose h2:nth-of-type(5n+1) { --c1: #7C3AED; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+2) { --c1: #06B6D4; --c2: #3B82F6; }
+.prose h2:nth-of-type(5n+3) { --c1: #F97316; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+4) { --c1: #10B981; --c2: #06B6D4; }
+.prose h2:nth-of-type(5n+5) { --c1: #F59E0B; --c2: #EF4444; }
 
 p { margin: 0 0 22px; }
-strong { font-weight: 600; color: var(--text); }
-em { color: var(--text-dim); }
+strong { font-weight: 700; color: var(--ink); }
+em { color: inherit; }
 code {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.84em;
-  background: var(--accent-dim); color: var(--accent);
-  padding: 0.12em 0.38em; border-radius: 4px; overflow-wrap: anywhere;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82em; font-weight: 500;
+  background: #F3EEFF; color: #6D28D9;
+  padding: 0.14em 0.45em; border-radius: 6px;
 }
-ul, ol { padding-left: 26px; margin: 0 0 22px; }
-li { margin-bottom: 10px; }
+ul, ol { padding-left: 26px; margin: 0 0 24px; }
+li { margin-bottom: 12px; padding-left: 6px; }
 
-/* Code blocks */
-.code {
-  background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
-  margin: 8px 0 26px; overflow: hidden; box-shadow: var(--shadow-sm);
+/* Glossary list (first list) becomes cards */
+.prose > ul.glossary {
+  list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px;
 }
-.code-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #FBFAF7, #F3F2EC);
+.prose > ul.glossary > li {
+  margin: 0; padding: 16px 18px; font-size: 15.5px; line-height: 1.6;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  border-top: 4px solid var(--violet);
 }
-.code-lang {
-  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500;
-  letter-spacing: 0.04em; color: var(--text-dim);
-}
-.copy-btn {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
-  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 6px; padding: 3px 10px; cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.copy-btn:hover { color: var(--accent); border-color: rgba(61,79,224,0.35); }
-.copy-btn.copied { color: var(--teal); border-color: rgba(30,138,114,0.4); }
-.code pre {
-  margin: 0; padding: 16px 20px 18px; overflow-x: auto;
-  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.65;
-}
-.code pre code {
-  background: none; color: var(--text); padding: 0; border-radius: 0;
-  font-size: inherit; line-height: inherit;
-}
-.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: var(--accent); font-weight: 600; }
-.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: var(--amber); }
-.code .c, .code .c1, .code .cm { color: #8A8F9C; font-style: italic; }
-.code .nb, .code .bp { color: var(--teal); }
-.code .mi, .code .m, .code .mf { color: #B0415A; }
+.prose > ul.glossary > li:nth-child(5n+2) { border-top-color: var(--pink); }
+.prose > ul.glossary > li:nth-child(5n+3) { border-top-color: var(--orange); }
+.prose > ul.glossary > li:nth-child(5n+4) { border-top-color: var(--cyan); }
+.prose > ul.glossary > li:nth-child(5n+5) { border-top-color: var(--green); }
+.prose > ul.glossary > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.prose > ul.glossary > li strong { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; color: var(--violet); }
 
-/* Line-by-line walkthroughs */
-.walkthrough {
-  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
-  border-radius: 10px; padding: 18px 24px 6px; margin: 0 0 30px; box-shadow: var(--shadow-sm);
+/* Other bullet lists: gradient dots */
+.prose > ul > li { position: relative; list-style: none; }
+.prose > ul:not(.glossary) { padding-left: 4px; }
+.prose > ul:not(.glossary) > li { padding-left: 30px; }
+.prose > ul:not(.glossary) > li::before {
+  content: ''; position: absolute; left: 4px; top: 0.62em;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--grad); box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
 }
-.walkthrough p.wt-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 12px;
+.prose > ul:not(.glossary) > li:nth-child(even)::before { background: var(--grad-cool); box-shadow: 0 0 0 4px rgba(6,182,212,0.14); }
+
+/* Numbered list (three layers) */
+.prose > ol:not(.roadmap) { list-style: none; padding: 0; counter-reset: olc; }
+.prose > ol:not(.roadmap) > li {
+  counter-increment: olc; position: relative; padding: 4px 0 4px 52px; margin-bottom: 16px;
 }
-.walkthrough ul { padding-left: 20px; }
-.walkthrough li { font-size: 16.5px; line-height: 1.65; }
+.prose > ol:not(.roadmap) > li::before {
+  content: counter(olc); position: absolute; left: 0; top: 2px;
+  width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--grad-cool);
+}
 
 /* Callout */
 .callout {
-  position: relative;
-  background: linear-gradient(135deg, var(--amber-dim), rgba(255,255,255,0));
-  border: 1px solid rgba(168,113,46,0.22); border-left: 4px solid var(--amber);
-  border-radius: 10px; padding: 24px 28px; margin: 40px 0; font-size: 17px; overflow: hidden;
+  position: relative; margin: 48px 0; padding: 28px 30px 26px;
+  border-radius: var(--radius); font-size: 17.5px; color: var(--ink);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 18px 40px -22px rgba(236,72,153,0.55);
 }
 .callout::before {
-  content: '\201C'; position: absolute; top: -18px; left: 16px;
-  font-family: 'Lora', serif; font-size: 84px; color: var(--amber); opacity: 0.16; line-height: 1;
+  content: '\26A1'; position: absolute; top: -18px; left: 24px;
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; font-size: 18px;
 }
-.callout strong { color: var(--amber); }
+.callout strong {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
-/* Warning / security notes */
-.note {
-  background: rgba(176,65,90,0.05); border: 1px solid rgba(176,65,90,0.2);
-  border-left: 4px solid #B0415A; border-radius: 10px;
-  padding: 18px 24px 4px; margin: 8px 0 30px; font-size: 17px;
+/* Roadmap */
+.roadmap {
+  list-style: none; position: relative; margin: 12px 0 28px; padding: 10px 0;
+  counter-reset: step;
 }
-.note p.note-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em; color: #B0415A; margin: 0 0 8px;
+.roadmap::before {
+  content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, #7C3AED, #EC4899, #F97316, #10B981, #06B6D4);
+  opacity: 0.35;
 }
-.note p { margin-bottom: 14px; }
-
-/* Comparison table */
-.table-wrap {
-  margin: 28px 0 30px; border: 1px solid var(--border); border-radius: 12px;
-  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow-sm);
+.roadmap li {
+  --c: #7C3AED;
+  counter-increment: step; position: relative;
+  padding: 10px 0 10px 62px; margin: 0;
+  font-size: 15.5px; font-weight: 500; color: var(--ink-soft);
 }
-table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; }
-th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
-thead th {
-  background: #F6F5F0; font-weight: 700; color: var(--text-dim); font-size: 11.5px;
-  text-transform: uppercase; letter-spacing: 0.06em;
+.roadmap li:nth-child(5n+2) { --c: #EC4899; }
+.roadmap li:nth-child(5n+3) { --c: #F97316; }
+.roadmap li:nth-child(5n+4) { --c: #10B981; }
+.roadmap li:nth-child(5n+5) { --c: #06B6D4; }
+.roadmap li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute; left: 0; top: 4px; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--c);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--c);
+  z-index: 1;
 }
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:nth-child(even) td { background: #FCFCFA; }
-td.row-label { font-weight: 600; color: var(--text); }
-td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
-table { table-layout: fixed; }
-th:first-child, td:first-child { width: 20%; }
-
-/* Wide (4+ column) tables break out into the right margin on large screens */
-.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
-@media (min-width: 1280px) {
-  .table-wrap.wide { margin-right: -170px; }
+.roadmap li.current {
+  color: var(--ink); font-weight: 700;
+  background: linear-gradient(90deg, rgba(124,58,237,0.09), rgba(236,72,153,0.05), transparent);
+  border-radius: 14px;
+}
+.roadmap li.current em {
+  font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: var(--grad); padding: 2px 10px; border-radius: 999px; margin-left: 6px;
+  vertical-align: 2px;
+}
+.roadmap li.current::before {
+  background: var(--grad); border-color: transparent; color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(236,72,153,0.8);
 }
 
 /* Figures */
 .figure {
-  margin: 44px 0; text-align: center; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 32px 28px 22px; box-shadow: var(--shadow-sm);
+  margin: 48px 0; text-align: center; position: relative;
+  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  border: 1px solid var(--line); border-radius: 22px;
+  padding: 36px 28px 22px; box-shadow: var(--shadow);
+}
+.figure::before {
+  content: ''; position: absolute; top: -1px; left: 28px; right: 28px; height: 4px;
+  border-radius: 0 0 6px 6px; background: var(--grad);
 }
 .figure svg { max-width: 100%; height: auto; }
 .figure-caption {
-  font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; color: var(--text-dim);
-  text-align: left; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+  text-align: left; margin-top: 20px; padding: 12px 16px;
+  background: #F6F3FF; border-radius: 12px;
 }
 
 .closing {
-  margin-top: 8px; font-style: italic; color: var(--text-dim);
+  margin-top: 6px; padding: 24px 26px; border-radius: var(--radius);
+  background: var(--grad-cool); color: #fff; font-size: 17.5px; font-weight: 500;
+  box-shadow: 0 18px 36px -20px rgba(6,182,212,0.8);
 }
 
-/* Previous / next */
+/* Pager */
 .pager {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border);
+  margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line);
 }
 .pager-card {
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 20px; box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background: var(--grad); border-radius: var(--radius);
+  padding: 20px 24px; color: #fff;
+  box-shadow: 0 16px 34px -18px rgba(236,72,153,0.8);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pager-card:hover { border-color: rgba(61,79,224,0.4); transform: translateY(-1px); }
+.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(124,58,237,0.9); }
 .pager-card.next { text-align: right; }
 .pager-card.next:only-child { grid-column: 2; }
 .pager-label {
-  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.85);
 }
-.pager-title { font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.pager-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; }
 
-.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 36px 24px; }
+/* Footer */
+.site-footer { margin-top: 64px; background: #120B2E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
+.site-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
 .site-footer-inner {
-  max-width: 952px; margin: 0 auto; display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text-dim);
+  max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px;
 }
-.footer-mark { font-weight: 600; color: var(--text); }
+.footer-mark {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
+  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 @media (max-width: 1000px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 40px 36px 0; }
   .side-rail { display: none; }
-  .prose { max-width: 680px; width: 100%; margin: 0 auto; }
+  .prose { max-width: 700px; width: 100%; margin: 0 auto; }
 }
-@media (max-width: 540px) {
-  .masthead { padding: 44px 20px 34px; }
-  .wrap { padding: 40px 20px 0; }
-  .prose > p:first-of-type::first-letter { font-size: 2.6em; }
+@media (max-width: 640px) {
+  .masthead { padding: 52px 20px 100px; }
+  .wrap { padding: 0 12px; }
+  .layout { padding: 30px 20px 0; border-radius: 22px; }
+  h2 { font-size: 24px; }
+  .prose > ul.glossary { grid-template-columns: 1fr; }
+  .prose > p:first-of-type::first-letter { font-size: 2.8em; }
   .pager { grid-template-columns: 1fr; }
   .pager-card.next:only-child { grid-column: 1; }
-  .code pre { font-size: 12.5px; }
-  table { table-layout: auto; min-width: 560px; }
 }
 
+/* ---------- Components used in Articles 2–15 ---------- */
+
+/* Sub-headings */
+h3 {
+  font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700;
+  letter-spacing: -0.01em; margin: 46px 0 14px; color: var(--ink);
+  scroll-margin-top: 24px; display: flex; align-items: center; gap: 12px;
+}
+h3::before {
+  content: ''; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto;
+  background: var(--grad); transform: rotate(45deg);
+  box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+}
+.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #7D7A9C; position: relative; }
+.toc a.toc-sub::before {
+  content: ''; position: absolute; left: 12px; top: 50%; width: 5px; height: 5px;
+  border-radius: 50%; background: #C4BEE0; transform: translateY(-50%);
+}
+.toc a.toc-sub.active { color: #fff; }
+.toc a.toc-sub.active::before { background: #fff; }
+
+/* Code blocks: dark editor window */
+.code {
+  background: #16122E; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(76,29,149,0.65);
+  border: 1px solid #2A2350;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 10px 16px; background: #1F1A40; border-bottom: 1px solid #2A2350;
+}
+.code-lang {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #A9A3D6;
+}
+.code-lang::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57;
+  box-shadow: 16px 0 0 #FEBC2E, 32px 0 0 #28C840; margin-right: 34px;
+}
+.copy-btn {
+  font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+  color: #E9E6FF; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.copy-btn:hover { background: var(--grad); border-color: transparent; }
+.copy-btn.copied { background: #10B981; border-color: transparent; color: #fff; }
+.code pre {
+  margin: 0; padding: 18px 22px 20px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
+  scrollbar-color: #3B3270 transparent;
+}
+.code pre code { background: none; color: #E9E6FF; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
+.code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: #F472B6; font-weight: 600; }
+.code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: #86EFAC; }
+.code .si { color: #FCD34D; }
+.code .c, .code .c1, .code .cm { color: #8B87B5; font-style: italic; }
+.code .nb, .code .bp, .code .vm { color: #67E8F9; }
+.code .mi, .code .m, .code .mf { color: #FDBA74; }
+.code .nf, .code .nc, .code .ne { color: #C4B5FD; font-weight: 600; }
+.code .nd { color: #FCD34D; }
+.code .nn { color: #F9A8D4; }
+.code .o { color: #F9A8D4; }
+
+/* Line-by-line walkthroughs */
+.walkthrough {
+  position: relative; background: linear-gradient(180deg, #F8F6FF, #FFFFFF);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px 24px 8px 26px; margin: -6px 0 32px; overflow: hidden;
+}
+.walkthrough::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-cool);
+}
+.walkthrough p.wt-label {
+  display: inline-block; font-family: 'Space Grotesk', sans-serif;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #fff; background: var(--grad-cool); padding: 3px 12px; border-radius: 999px; margin: 0 0 14px;
+}
+.walkthrough ul { padding-left: 4px; }
+.walkthrough li { font-size: 16px; line-height: 1.65; list-style: none; position: relative; padding-left: 22px; }
+.walkthrough li::before {
+  content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px;
+  border-radius: 2px; background: var(--cyan); transform: rotate(45deg);
+}
+
+/* Warning / security notes */
+.note {
+  position: relative; background: linear-gradient(135deg, #FFF1F2, #FFF7ED);
+  border: 1px solid #FECDD3; border-radius: 16px;
+  padding: 20px 24px 6px 64px; margin: 10px 0 32px; font-size: 17px;
+}
+.note::before {
+  content: '!'; position: absolute; left: 18px; top: 20px;
+  width: 30px; height: 30px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #F43F5E, #F97316);
+  box-shadow: 0 8px 16px -8px rgba(244,63,94,0.8);
+}
+.note p.note-label {
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #E11D48; margin: 0 0 6px;
+}
+.note p { margin-bottom: 14px; }
+.note code { background: rgba(255,255,255,0.7); color: #BE123C; }
+
+/* Tables */
+.table-wrap {
+  margin: 28px 0 32px; border: 1px solid var(--line); border-radius: 16px;
+  overflow-x: auto; background: var(--surface); box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; table-layout: fixed; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+thead tr { background: linear-gradient(115deg, #7C3AED, #DB2777); }
+thead th {
+  background: transparent; color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 0;
+}
+thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; background: rgba(255,255,255,0.18); color: #fff; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: #FAF8FF; }
+tbody tr:hover td { background: #F3EEFF; }
+td.row-label { font-weight: 700; color: var(--violet); font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
+td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
+th:first-child, td:first-child { width: 20%; }
+.table-wrap.wide th:first-child, .table-wrap.wide td:first-child { width: 16%; }
+
+@media (max-width: 640px) {
+  .code pre { font-size: 12.5px; }
+  .code-lang::before { display: none; }
+  table { table-layout: auto; min-width: 560px; }
+  .note { padding-left: 22px; padding-top: 58px; }
+}
 </style>
 </head>
 <body>
 <div class="progress-bar" id="progressBar"></div>
-
 <header class="masthead">
-  <div class="masthead-inner">
-    <div class="masthead-top">
-      <span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
-      <span class="masthead-meta">Article 03 / 15 · ~14 min read</span>
-    </div>
-    <h1>The multi-provider landscape: Gemini, other providers, and a unified interface</h1>
-    <p class="dek">A third provider, a third set of conventions, and the point where hand-written glue code stops scaling: Google's Gemini, a quick tour of the wider field, and LiteLLM's one interface for all of them.</p>
-  </div>
+<div class="masthead-inner">
+<div class="masthead-top">
+<span class="series-badge"><span class="series-mark">LC</span>Learning LangChain</span>
+<span class="masthead-meta">Article 03 / 15 · ~13 min read</span>
+</div>
+<h1>The multi-provider landscape: Gemini, other providers, and a unified interface</h1>
+<div class="ornament" aria-hidden="true"></div>
+<p class="dek">A third provider, a third set of conventions, and the point where hand-written glue code stops scaling: Google's Gemini, a quick tour of the wider field, and LiteLLM's one interface for all of them.</p>
+</div>
 </header>
-
 <main class="wrap">
-  <div class="layout">
-    <aside class="side-rail">
-      <div class="side-rail-inner">
-        <div class="side-rail-label">In this article</div>
-        <nav class="toc" aria-label="Table of contents">
-          <a class="toc-main" href="#what-s-distinctive-about-gemini">What's distinctive about Gemini</a><a class="toc-main" href="#a-quick-warning-about-which-package-to-install">Which package to install</a><a class="toc-main" href="#your-first-gemini-call">Your first Gemini call</a><a class="toc-main" href="#system-instructions-a-third-convention">System instructions</a><a class="toc-main" href="#streaming-with-gemini">Streaming</a><a class="toc-main" href="#multi-turn-conversations-with-gemini">Multi-turn conversations</a><a class="toc-main" href="#openai-anthropic-and-gemini-side-by-side">Side by side</a><a class="toc-main" href="#other-providers-briefly">Other providers</a><a class="toc-main" href="#litellm-one-interface-many-providers">LiteLLM</a><a class="toc-main" href="#a-simple-model-router">A simple model router</a><a class="toc-main" href="#what-litellm-doesn-t-solve">What LiteLLM doesn't solve</a><a class="toc-main" href="#what-s-next">What's next</a>
-        </nav>
-        <div class="side-rail-divider"></div>
-        <div class="side-rail-label">Series progress</div>
-        <div class="mini-progress-track"><div class="mini-progress-fill" style="width:20.0%"></div></div>
-        <div class="mini-progress-text">Article 3 of 15</div>
-      </div>
-    </aside>
-
-    <article class="prose">
-<p>Two providers down. By the end of Article 2 you'd already hit four real differences between OpenAI and Anthropic: where the system instruction lives, whether an output cap is required, what the method is called, and how the reply is unwrapped from the response, with Claude's thinking block sometimes sitting in front of it. Two providers, four inconsistencies. This article adds a third provider, Google's Gemini, watches the inconsistency count grow again, and then shows you the tool many working AI engineers reach for once that pattern gets old: LiteLLM, a single interface that sits in front of upwards of a hundred providers.</p>
+<div class="layout">
+<aside class="side-rail">
+<div class="side-rail-inner">
+<div class="side-rail-label">In this article</div>
+<nav aria-label="Table of contents" class="toc"><a class="toc-main" href="#what-s-distinctive-about-gemini">What's distinctive about Gemini</a><a class="toc-main" href="#a-quick-warning-about-which-package-to-install">Which package to install</a><a class="toc-main" href="#your-first-gemini-call">Your first Gemini call</a><a class="toc-sub" href="#which-gemini-model">Which Gemini model?</a><a class="toc-sub" href="#google-s-newer-api">Google's newer API</a><a class="toc-main" href="#system-instructions-a-third-convention">System instructions</a><a class="toc-main" href="#streaming-with-gemini">Streaming</a><a class="toc-main" href="#multi-turn-conversations-with-gemini">Multi-turn conversations</a><a class="toc-main" href="#openai-anthropic-and-gemini-side-by-side">Side by side</a><a class="toc-main" href="#other-providers-briefly">Other providers</a><a class="toc-main" href="#litellm-one-interface-many-providers">LiteLLM</a><a class="toc-main" href="#a-simple-model-router">A simple model router</a><a class="toc-main" href="#what-litellm-doesn-t-solve">What LiteLLM doesn't solve</a><a class="toc-main" href="#what-s-next">What's next</a></nav>
+<div class="side-rail-divider"></div>
+<div class="side-rail-label">Series progress</div>
+<div class="mini-progress-track"><div class="mini-progress-fill" style="width:20.0%"></div></div>
+<div class="mini-progress-text">Article 3 of 15</div>
+</div>
+</aside>
+<article class="prose"><p>Two providers done. By the end of Article 2 you had already found four real differences between OpenAI and Anthropic. They put the system instruction in different places. Only one of them requires an output limit. The methods have different names. And you get the reply out of the response in different ways (with Claude's thinking block sometimes in front of it). Two providers, four differences. In this article we add a third provider, Google's Gemini, and watch the number of differences grow again. Then you will meet the tool many AI engineers use once this gets tiring: <strong>LiteLLM</strong>, one interface that works with more than a hundred providers.</p>
 <h2 id="what-s-distinctive-about-gemini">What's distinctive about Gemini</h2>
-<p>Google's Gemini models stand out for two things worth knowing before you touch any code. They're natively multimodal, taking text, images, audio, and video as input to the same model, and they can ground answers in live Google Search results when you want that. Gemini also helped make very large context windows normal: Google shipped million-token windows back in 2024, including on its cheap Flash tier, when that was still a premium feature elsewhere. Today the mainstream models from all three providers in this series accept around a million tokens, so long context on its own is no longer a Gemini-specific reason to pick it.</p>
-<p>None of that changes the fundamentals from Article 2. It's still a chat-style API, still role-based messages under the hood. What's different is the SDK and a few conventions, which is exactly what the rest of this article walks through.</p>
+<p>Two things make Google's Gemini models stand out. First, they are <strong>multimodal</strong>: one model can take text, images, audio and video as input. Second, they can <strong>ground</strong> their answers in live Google Search results when you want. Grounding means the model bases its answer on real sources it looks up, not only on what it learned in training.</p>
+<p>Gemini also helped make very large context windows normal. Google offered windows of a million tokens back in 2024, even on its cheap Flash models, when that was still rare elsewhere. Today the main models from all three providers in this series accept around a million tokens. So a long context window alone is no longer a special reason to choose Gemini.</p>
+<p>None of this changes the basics from Article 2. It is still a chat-style API with role-based messages underneath. What changes is the SDK and a few conventions, and that is what this article walks through.</p>
 <h2 id="a-quick-warning-about-which-package-to-install">A quick warning about which package to install</h2>
-<p>If you search for "Gemini Python SDK" you will find plenty of tutorials, including older versions of Google's own docs, pointing at a package called <code>google-generativeai</code>. That package is legacy: Google replaced it with a new, unified SDK called <code>google-genai</code>, and support for the old one ended entirely on November 30, 2025. This is worth calling out explicitly because it's a very easy trap: the old package still installs from PyPI, so nothing stops you from quietly building on an unsupported foundation.</p>
+<p>If you search for "Gemini Python SDK", you will find many tutorials, including older pages of Google's own documentation, that use a package called <code>google-generativeai</code>. That package is <strong>old and no longer supported</strong>. Google replaced it with a new SDK called <code>google-genai</code>, and support for the old one ended completely on 30 November 2025. This is an easy trap to fall into, because the old package still installs from PyPI. Nothing stops you from building on something that no longer gets fixes.</p>
 <div class="code"><div class="code-head"><span class="code-lang">terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>pip<span class="w"> </span>install<span class="w"> </span>google-genai</code></pre></div>
-<p>Use <code>google-genai</code>. If you see <code>import google.generativeai as genai</code> in something you're reading, treat it as a signal the material predates the migration.</p>
+<p>Use <code>google-genai</code>. If you see <code>import google.generativeai as genai</code> in something you are reading, it is a sign that the material is out of date.</p>
+<p>You also need an API key. You can create one for free in <strong>Google AI Studio</strong> (aistudio.google.com) with a Google account. Free keys have low usage limits, which is fine for learning.</p>
 <h2 id="your-first-gemini-call">Your first Gemini call</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">google</span><span class="w"> </span><span class="kn">import</span> <span class="n">genai</span>
 
 <span class="n">load_dotenv</span><span class="p">()</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">genai</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;GOOGLE_API_KEY&quot;</span><span class="p">))</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">genai</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"GOOGLE_API_KEY"</span><span class="p">))</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">generate_content</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gemini-3.8-flash&quot;</span><span class="p">,</span>
-    <span class="n">contents</span><span class="o">=</span><span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gemini-3.8-flash"</span><span class="p">,</span>
+    <span class="n">contents</span><span class="o">=</span><span class="s2">"Explain what an API is in two sentences."</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">)</span></code></pre></div>
-<div class="walkthrough"><p class="wt-label">What's different from OpenAI and Anthropic</p><ul><li><code>from google import genai</code> is the import; the installed package is <code>google-genai</code>, but the importable module is <code>google.genai</code>, accessed here via the shorter <code>from google import genai</code> form.</li><li><code>genai.Client(api_key=...)</code> builds the client, same pattern as before. Google's current docs name the environment variable <code>GEMINI_API_KEY</code>, but the SDK accepts <code>GOOGLE_API_KEY</code> too, and uses <code>GOOGLE_API_KEY</code> if both are set. This series standardizes on <code>GOOGLE_API_KEY</code>, because LiteLLM (later in this article) and LangChain's Gemini integration (Article 5) both check that name first as well, so one line in your <code>.env</code> covers all three.</li><li><code>client.models.generate_content(...)</code> is the call. Notice there's no <code>.chat</code> or <code>.messages</code> in the path: Gemini's SDK organizes this differently, everything hangs off <code>client.models</code>.</li><li><code>contents</code> replaces <code>messages</code>. For a single-turn question like this one, you can just pass a plain string, no role-tagged dict required. That's a genuine simplification for the simple case, though multi-turn conversations still need a structured list, which the conversation-loop version below shows.</li><li><code>response.text</code> is a convenience property that hands you the reply as a plain string directly, no <code>.choices[0]</code> indexing and no filtering through content blocks the way Article 2 had to for Claude. Gemini's current models also think before answering by default, but <code>.text</code> contains only the final answer, never the internal reasoning. Under the hood there's still a more detailed structure (candidates, parts, safety ratings), but for the common case, <code>.text</code> is genuinely the whole answer.</li><li>One thing you'll probably see the first time you run this: a one-off warning in your terminal saying "Direct use of automatic function calling (AFC) in Models.generate_content is not recommended." It's harmless. The SDK logs it once per run whether or not you're using tools, and automatic function calling is a tools feature this article doesn't touch (tools get their own article, Article 12). Your reply still prints right after it.</li></ul></div>
-<p>On model choice: <code>gemini-3.8-flash</code> is Google's current stable Flash model as of September 2026, described in Google's docs as its most intelligent Flash model yet. Flash-Lite variants such as <code>gemini-3.5-flash-lite</code> sit below it as the cheapest, fastest tier, and a Pro tier, currently in preview as <code>gemini-3.1-pro-preview</code>, is aimed at the most complex problems. Same caveat as Article 2: the names move fast, the tier structure doesn't.</p>
-<p>One more parallel with Article 2. Just as OpenAI now recommends its newer Responses API over Chat Completions, Google now recommends a newer Interactions API for new projects (<code>client.interactions.create(model=..., input=...)</code>, with the reply at <code>interaction.output_text</code>), which can also keep conversation state on Google's side instead of making you resend it. Google's docs now label the <code>generate_content</code> API used here as legacy, while stating that it remains fully supported. This article sticks with <code>generate_content</code> for the same reason Article 2 stuck with Chat Completions: its stateless, send-the-whole-history shape is the one every provider shares, and it's the shape LiteLLM translates into later in this article.</p>
-<p>Your <code>.env</code> file from Article 2 picks up a third line:</p>
+<p>The overall shape is the same as before: load a key, create a client, make a call, read the reply. Here is exactly what is different from the OpenAI and Anthropic versions:</p>
+<ul>
+<li><code>from google import genai</code> is the import. The package you installed is called <code>google-genai</code>, but in Python you import the module <code>google.genai</code>, here in the shorter form <code>from google import genai</code>.</li>
+<li><code>genai.Client(api_key=...)</code> creates the client, as before. Google's current documentation calls the environment variable <code>GEMINI_API_KEY</code>, but the SDK also accepts <code>GOOGLE_API_KEY</code>. This series uses <code>GOOGLE_API_KEY</code>, because LiteLLM (later in this article) and LangChain's Gemini package (Article 5) both look for that name first. So one line in your <code>.env</code> file works for all three.</li>
+<li><code>client.models.generate_content(...)</code> is the call. Notice there is no <code>.chat</code> or <code>.messages</code> in it. Google's SDK organises things differently: everything hangs off <code>client.models</code>.</li>
+<li><code>contents</code> replaces <code>messages</code>. For a single question like this one, you can pass a plain string. You do not need a role-tagged dictionary. That makes the simple case simpler. A conversation with several turns still needs a structured list, which you will see below.</li>
+<li><code>response.text</code> gives you the reply as a plain string. There is no <code>.choices[0]</code>, and no filtering of content blocks like we did for Claude. Current Gemini models also think before answering by default, but <code>.text</code> contains only the final answer, never the thinking. Underneath there is a more detailed structure, but for normal use, <code>.text</code> is the whole answer.</li>
+<li>The first time you run this, you will probably see a warning in your terminal: "Direct use of automatic function calling (AFC) in Models.generate_content is not recommended." You can ignore it. The SDK prints it once per run, even when you are not using tools. Automatic function calling is a tools feature that this article does not use (tools get their own article, Article 12). Your reply still prints straight after the warning.</li>
+</ul>
+<h3 id="which-gemini-model">Which Gemini model?</h3>
+<p><code>gemini-3.8-flash</code> is Google's current stable Flash model (December 2026). Google's documentation calls it its most intelligent Flash model so far. Below it, Flash-Lite models such as <code>gemini-3.5-flash-lite</code> are the cheapest and fastest. Above it, <code>gemini-4-argon</code>, released in October 2026, is Google's most capable model, built for complex reasoning, coding and agent tasks. The same advice as Article 2 applies: the names change quickly, but the tiers stay.</p>
+<h3 id="google-s-newer-api">Google's newer API</h3>
+<p>There is one more parallel with Article 2. OpenAI recommends its newer Responses API over Chat Completions, and in the same way, Google recommends a newer <strong>Interactions API</strong> for new projects (<code>client.interactions.create(model=..., input=...)</code>, with the reply in <code>interaction.output_text</code>). It can also keep the conversation on Google's side, so you do not have to send the whole history each time. Google's documentation now calls the <code>generate_content</code> API "legacy", but says it remains fully supported. This article uses <code>generate_content</code> for the same reason Article 2 used Chat Completions. Its "send the whole history every time" shape is the one every provider shares. It is also the shape LiteLLM translates to later in this article.</p>
+<p>Your <code>.env</code> file from Article 2 gets a third line:</p>
 <div class="code"><div class="code-head"><span class="code-lang">.env</span><button class="copy-btn" type="button">Copy</button></div><pre><code># .env
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
 GOOGLE_API_KEY=...</code></pre></div>
 <h2 id="system-instructions-a-third-convention">System instructions: a third convention</h2>
-<p>Recall the pattern from Article 2: OpenAI puts the system instruction inside the <code>messages</code> list as a <code>role: "system"</code> entry; Anthropic pulls it out into its own top-level <code>system</code> parameter. Gemini does neither. It goes inside a configuration object:</p>
+<p>Remember from Article 2: OpenAI puts the system instruction inside the <code>messages</code> list, as a message with <code>role: "system"</code>. Anthropic puts it in its own <code>system</code> parameter. Gemini does neither. It puts it inside a <strong>configuration object</strong>:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">google.genai</span><span class="w"> </span><span class="kn">import</span> <span class="n">types</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">generate_content</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gemini-3.8-flash&quot;</span><span class="p">,</span>
-    <span class="n">contents</span><span class="o">=</span><span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gemini-3.8-flash"</span><span class="p">,</span>
+    <span class="n">contents</span><span class="o">=</span><span class="s2">"Explain what an API is in two sentences."</span><span class="p">,</span>
     <span class="n">config</span><span class="o">=</span><span class="n">types</span><span class="o">.</span><span class="n">GenerateContentConfig</span><span class="p">(</span>
-        <span class="n">system_instruction</span><span class="o">=</span><span class="s2">&quot;You are a concise, helpful assistant.&quot;</span><span class="p">,</span>
+        <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a concise, helpful assistant."</span><span class="p">,</span>
         <span class="n">max_output_tokens</span><span class="o">=</span><span class="mi">4096</span><span class="p">,</span>
     <span class="p">),</span>
 <span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">)</span></code></pre></div>
-<p><code>types.GenerateContentConfig(...)</code> bundles system instructions together with generation parameters like <code>max_output_tokens</code> (previewed here; the next article covers the full set). Notice what isn't in it: <code>temperature</code>. Google strongly recommends keeping it at its default of 1.0 for all Gemini 3 models, warning that lowering it can cause looping or degraded performance. It's the same trend Article 2 flagged, newer reasoning models locking that knob down, and Article 4 comes back to it. The pattern to notice: three providers, three different places to put the exact same concept. OpenAI: a message. Anthropic: a top-level argument. Gemini: a field inside a config object. None of these is wrong, they're just independent design decisions made by three different teams, and memorizing all three is precisely the kind of friction that motivates the rest of this article.</p>
-<p>One more dimension from Article 2's comparison worth closing out while it's on screen: <code>max_output_tokens</code> here is optional, same as OpenAI's output cap, unlike Anthropic's <code>max_tokens</code>, which Article 2 called out as genuinely required. Leave it out and Gemini generates until it decides it's done or hits the model's own hard limit.</p>
+<p><code>types.GenerateContentConfig(...)</code> holds the system instruction together with generation settings such as <code>max_output_tokens</code>. (The next article covers all of these settings.)</p>
+<p>Notice what is <em>not</em> in it: <code>temperature</code>. Google strongly recommends leaving it at the default of 1.0 for all Gemini 3 models, and warns that lowering it can make the model repeat itself in a loop or perform worse. This is the same trend Article 2 mentioned: newer reasoning models lock this setting. Article 4 comes back to it.</p>
+<p>The pattern to notice is this: three providers put the same idea in three different places. OpenAI: a message. Anthropic: a separate parameter. Gemini: a field inside a config object. None of them is wrong. They are simply separate decisions by three different teams. But remembering all three is exactly the kind of friction that the rest of this article is about.</p>
+<p>One more point from Article 2's comparison: <code>max_output_tokens</code> is optional here, like OpenAI's output limit and unlike Anthropic's <code>max_tokens</code>, which is required. If you leave it out, Gemini writes until it decides it has finished or reaches the model's own maximum.</p>
 <h2 id="streaming-with-gemini">Streaming with Gemini</h2>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">stream</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">generate_content_stream</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gemini-3.8-flash&quot;</span><span class="p">,</span>
-    <span class="n">contents</span><span class="o">=</span><span class="s2">&quot;Write a short poem about the ocean.&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gemini-3.8-flash"</span><span class="p">,</span>
+    <span class="n">contents</span><span class="o">=</span><span class="s2">"Write a short poem about the ocean."</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
-<p>A fourth convention, though a pleasant one this time: <code>generate_content_stream</code> (a distinct method, rather than a <code>stream=True</code> flag on the same call) returns an iterator of the same response objects you already know, so each <code>chunk</code> has that same convenient <code>.text</code> property. No <code>.delta</code> unwrapping needed here, unlike OpenAI's streaming shape from Article 2.</p>
+    <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
+<p>This is a fourth difference, but a pleasant one. Gemini uses a separate method, <code>generate_content_stream</code>, instead of a <code>stream=True</code> flag. It returns an iterator of the same response objects you already know, so each <code>chunk</code> has the same handy <code>.text</code> property. You do not need to dig into <code>.delta</code> as with OpenAI.</p>
 <h2 id="multi-turn-conversations-with-gemini">Multi-turn conversations with Gemini</h2>
-<p>The single-string shortcut for <code>contents</code> only works for one-off questions. A real conversation needs the same thing Article 2 built for OpenAI and Anthropic: a growing history, resent on every call. Gemini's version of that history has two real differences worth knowing before you write it from memory out of habit:</p>
+<p>The plain-string shortcut for <code>contents</code> only works for single questions. A real conversation needs what Article 2 built for OpenAI and Anthropic: a growing history, sent again on every call. Gemini's history format has two differences you should know before you write it from habit:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">google.genai</span><span class="w"> </span><span class="kn">import</span> <span class="n">types</span>
 
 <span class="n">contents</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-    <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;You: &quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;quit&quot;</span><span class="p">,</span> <span class="s2">&quot;exit&quot;</span><span class="p">):</span>
+    <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"You: "</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">user_input</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"quit"</span><span class="p">,</span> <span class="s2">"exit"</span><span class="p">):</span>
         <span class="k">break</span>
 
-    <span class="n">contents</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;parts&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">user_input</span><span class="p">}]})</span>
+    <span class="n">contents</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"parts"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">}]})</span>
 
     <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">generate_content</span><span class="p">(</span>
-        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gemini-3.8-flash&quot;</span><span class="p">,</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">"gemini-3.8-flash"</span><span class="p">,</span>
         <span class="n">contents</span><span class="o">=</span><span class="n">contents</span><span class="p">,</span>
         <span class="n">config</span><span class="o">=</span><span class="n">types</span><span class="o">.</span><span class="n">GenerateContentConfig</span><span class="p">(</span>
-            <span class="n">system_instruction</span><span class="o">=</span><span class="s2">&quot;You are a helpful assistant.&quot;</span><span class="p">,</span>
+            <span class="n">system_instruction</span><span class="o">=</span><span class="s2">"You are a helpful assistant."</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">reply</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Assistant:&quot;</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Assistant:"</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span>
 
-    <span class="n">contents</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;model&quot;</span><span class="p">,</span> <span class="s2">&quot;parts&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">reply</span><span class="p">}]})</span></code></pre></div>
-<div class="walkthrough"><p class="wt-label">Same loop shape, two dict-format differences</p><ul><li><strong>The role is <code>"model"</code>, not <code>"assistant"</code>.</strong> OpenAI and Anthropic both call the model's own turns <code>assistant</code>; Gemini calls them <code>model</code>. Paste an <code>"assistant"</code> role into a Gemini <code>contents</code> list out of habit and it'll be rejected.</li><li><strong>Each turn's text sits inside a <code>"parts"</code> list, not a plain <code>"content"</code> string.</strong> <code>{"role": "user", "parts": [{"text": user_input}]}</code> instead of <code>{"role": "user", "content": user_input}</code>. This is because a single Gemini turn can genuinely contain multiple parts (text plus an image, for instance), so even a plain text turn keeps that list structure. For everything in this article, a single-item <code>parts</code> list with one <code>{"text": ...}</code> dict is all you need.</li></ul></div>
-<p>As with Claude in Article 2, only the reply's text goes back into the history. Gemini 3 models can attach a "thought signature" to a reply, an encrypted marker of their reasoning, and Google's docs say that for plain text conversations it isn't strictly validated, while recommending you send it back when one is returned, for best reasoning quality. A plain-text history works for this article. If you'd rather not manage that detail by hand, the SDK's built-in chat helper, <code>client.chats.create(model=...)</code>, keeps each reply's full content, signature included, in the history for you.</p>
+    <span class="n">contents</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"parts"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">reply</span><span class="p">}]})</span></code></pre></div>
+<p>The <code>while True</code>, <code>input()</code> and <code>break</code> parts are the same as in Article 2. The two things to notice are both about the format of each message:</p>
+<ul>
+<li><strong>The model's role is <code>"model"</code>, not <code>"assistant"</code>.</strong> OpenAI and Anthropic both call the model's turns <code>assistant</code>. Gemini calls them <code>model</code>. If you put <code>"assistant"</code> in a Gemini <code>contents</code> list from habit, the request is rejected.</li>
+<li><strong>Each turn's text goes inside a <code>"parts"</code> list, not a plain <code>"content"</code> string.</strong> You write <code>{"role": "user", "parts": [{"text": user_input}]}</code> instead of <code>{"role": "user", "content": user_input}</code>. This is because one Gemini turn can contain several parts, for example some text and an image. So even a text-only turn keeps the list. In this article, a list with one <code>{"text": ...}</code> item is all you need.</li>
+</ul>
+<p>As with Claude in Article 2, only the reply's text goes back into the history. Gemini 3 models can attach a "thought signature" to a reply: an encrypted record of their reasoning. Google's documentation says that for plain text conversations this is not strictly checked, but it recommends sending it back when you get one, for the best reasoning quality. A plain-text history is fine for this article. If you prefer not to manage this yourself, the SDK's chat helper, <code>client.chats.create(model=...)</code>, keeps each full reply, signature included, in the history for you.</p>
 <h2 id="openai-anthropic-and-gemini-side-by-side">OpenAI, Anthropic, and Gemini, side by side</h2>
-<p>Three providers in, the full comparison is worth seeing in one place rather than pieced together across two articles:</p>
-<div class="table-wrap wide"><table><thead><tr><th></th><th>OpenAI</th><th>Anthropic</th><th>Gemini</th></tr></thead><tbody><tr><td class="row-label">Client method</td><td><code>client.chat.completions.create()</code></td><td><code>client.messages.create()</code></td><td><code>client.models.generate_content()</code></td></tr><tr><td class="row-label">System instructions</td><td>Inside <code>messages</code>, <code>role: "system"</code></td><td>Separate top-level <code>system</code> param</td><td>Inside <code>config=GenerateContentConfig(system_instruction=...)</code></td></tr><tr><td class="row-label">Turn roles</td><td><code>system</code> / <code>user</code> / <code>assistant</code></td><td><code>user</code> / <code>assistant</code> (system separate)</td><td><code>user</code> / <code>model</code></td></tr><tr><td class="row-label">Message shape</td><td><code>{"role": ..., "content": "..."}</code></td><td><code>{"role": ..., "content": "..."}</code></td><td><code>{"role": ..., "parts": [{"text": "..."}]}</code></td></tr><tr><td class="row-label">Output cap</td><td>Optional</td><td>Required (<code>max_tokens</code>)</td><td>Optional (<code>max_output_tokens</code>)</td></tr><tr><td class="row-label">Reply location</td><td><code>response.choices[0].message.content</code></td><td>The <code>text</code> blocks in <code>response.content</code></td><td><code>response.text</code></td></tr><tr><td class="row-label">Streaming</td><td><code>stream=True</code>, read <code>.delta.content</code></td><td><code>.stream()</code> context manager, read <code>.text_stream</code></td><td><code>generate_content_stream(...)</code>, read <code>chunk.text</code></td></tr><tr><td class="row-label">Built-in reasoning</td><td>Tuned with <code>reasoning_effort</code></td><td>Adaptive thinking, on by default</td><td>Thinking on by default, tuned in <code>thinking_config</code></td></tr></tbody></table></div>
-<p>Every row in that table is a real, working piece of code from this article and the last one, not a simplification. It's also the table that should make the appeal of the next section obvious without further argument.</p>
+<p>With three providers, it helps to see the whole comparison in one place:</p>
+<div class="table-wrap wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>OpenAI</th>
+<th>Anthropic</th>
+<th>Gemini</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="row-label">Client method</td>
+<td><code>client.chat.completions.create()</code></td>
+<td><code>client.messages.create()</code></td>
+<td><code>client.models.generate_content()</code></td>
+</tr>
+<tr>
+<td class="row-label">System instructions</td>
+<td>Inside <code>messages</code>, <code>role: "system"</code></td>
+<td>Separate <code>system</code> parameter</td>
+<td>Inside <code>config=GenerateContentConfig(system_instruction=...)</code></td>
+</tr>
+<tr>
+<td class="row-label">Turn roles</td>
+<td><code>system</code> / <code>user</code> / <code>assistant</code></td>
+<td><code>user</code> / <code>assistant</code> (system separate)</td>
+<td><code>user</code> / <code>model</code></td>
+</tr>
+<tr>
+<td class="row-label">Message shape</td>
+<td><code>{"role": ..., "content": "..."}</code></td>
+<td><code>{"role": ..., "content": "..."}</code></td>
+<td><code>{"role": ..., "parts": [{"text": "..."}]}</code></td>
+</tr>
+<tr>
+<td class="row-label">Output limit</td>
+<td>Optional</td>
+<td>Required (<code>max_tokens</code>)</td>
+<td>Optional (<code>max_output_tokens</code>)</td>
+</tr>
+<tr>
+<td class="row-label">Where the reply is</td>
+<td><code>response.choices[0].message.content</code></td>
+<td>The <code>text</code> blocks in <code>response.content</code></td>
+<td><code>response.text</code></td>
+</tr>
+<tr>
+<td class="row-label">Streaming</td>
+<td><code>stream=True</code>, read <code>.delta.content</code></td>
+<td><code>.stream()</code> context manager, read <code>.text_stream</code></td>
+<td><code>generate_content_stream(...)</code>, read <code>chunk.text</code></td>
+</tr>
+<tr>
+<td class="row-label">Built-in reasoning</td>
+<td>Controlled with <code>reasoning_effort</code></td>
+<td>Adaptive thinking, on by default</td>
+<td>Thinking on by default, controlled in <code>thinking_config</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every row in this table is real, working code from this article and the last one. The table also shows, better than any argument, why the next section is useful.</p>
 <h2 id="other-providers-briefly">Other providers, briefly</h2>
-<p>OpenAI, Anthropic, and Google cover most real-world usage, but the wider ecosystem is large. A couple worth knowing exist, without a full code walkthrough for either:</p>
-<ul><li><strong>Cohere</strong> focuses heavily on embeddings and multilingual support, and shows up often in retrieval-heavy applications for that reason specifically.</li><li>Plenty of others (Mistral, xAI's Grok, and various API front-ends for open-source models) round out the space, each with its own SDK and its own small conventions.</li></ul>
-<p>You don't need to memorize any of these. The point of this section is narrower: once you've felt the friction of two providers, then three, the pattern is obvious enough that the actual number of providers stops mattering. Which brings us to the fix.</p>
+<p>OpenAI, Anthropic and Google cover most real-world use, but there are many other providers. Two examples, without code:</p>
+<ul>
+<li><strong>Cohere</strong> focuses on embeddings (Article 10) and on many languages, so it often appears in search-heavy applications.</li>
+<li>Many others, such as Mistral, xAI's Grok, and services that host open-source models, each have their own SDK and their own small conventions.</li>
+</ul>
+<p>You do not need to remember any of these. The point is simpler: once you have felt the friction with two providers, and then three, the number of providers no longer matters. You need a fix. Here it is.</p>
 <h2 id="litellm-one-interface-many-providers">LiteLLM: one interface, many providers</h2>
-<div class="code"><div class="code-head"><span class="code-lang">terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;litellm&gt;=1.83.0&quot;</span></code></pre></div>
-<div class="note"><p class="note-label">Security note</p><p>A security note before anything else, because it's a real lesson rather than a footnote: on March 24, 2026, two LiteLLM releases published to PyPI, 1.82.7 and 1.82.8, were compromised with credential-stealing code that harvested environment variables, which is exactly where your API keys live. It was a supply-chain attack on the package, not a flaw in how LiteLLM works, and LiteLLM's maintainers have confirmed 1.82.6 and earlier, and 1.83.0 onward, as clean. That's what the <code>&gt;=1.83.0</code> in the install line is for: it guarantees you can't land on either bad release. And if you ever did install one of those two versions, rotate every API key that was in that environment.</p></div>
-<p>LiteLLM is a library that wraps all of the above (and dozens more) behind a single, consistent, OpenAI-shaped interface. Every call looks like an OpenAI Chat Completions call, regardless of which provider is actually answering:</p>
+<div class="code"><div class="code-head"><span class="code-lang">terminal</span><button class="copy-btn" type="button">Copy</button></div><pre><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"litellm&gt;=1.83.0"</span></code></pre></div>
+<div class="note"><p class="note-label">Security note</p><p>this is a real lesson, not a footnote. On 24 March 2026, two LiteLLM versions published on PyPI, 1.82.7 and 1.82.8, contained hidden code that stole environment variables, which is exactly where your API keys live. This was a <em>supply-chain attack</em>: attackers managed to publish poisoned versions of a trusted package. It was not a flaw in how LiteLLM works. LiteLLM's maintainers confirmed that 1.82.6 and earlier, and 1.83.0 and later, are clean. That is why the install line says <code>&gt;=1.83.0</code>: it makes sure you can never get one of the two bad versions. If you ever did install one of them, <em>rotate</em> every API key that was in that environment, which means delete the old keys on each provider's website and create new ones.</p></div>
+<p>LiteLLM is a library that wraps all of the providers above, and dozens more, behind one consistent interface shaped like OpenAI's. Every call looks like an OpenAI Chat Completions call, whichever provider actually answers:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">litellm</span>
@@ -424,165 +708,145 @@ GOOGLE_API_KEY=...</code></pre></div>
 <span class="n">load_dotenv</span><span class="p">()</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">litellm</span><span class="o">.</span><span class="n">completion</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-5.5&quot;</span><span class="p">,</span>
-    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">}],</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-5.5"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain what an API is in two sentences."</span><span class="p">}],</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">litellm</span><span class="o">.</span><span class="n">completion</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;claude-sonnet-5&quot;</span><span class="p">,</span>
-    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">}],</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"claude-sonnet-5"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain what an API is in two sentences."</span><span class="p">}],</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 
 <span class="n">response</span> <span class="o">=</span> <span class="n">litellm</span><span class="o">.</span><span class="n">completion</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gemini/gemini-3.8-flash&quot;</span><span class="p">,</span>
-    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Explain what an API is in two sentences.&quot;</span><span class="p">}],</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"gemini/gemini-3.8-flash"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain what an API is in two sentences."</span><span class="p">}],</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span></code></pre></div>
-<p>Read that carefully: all three calls use the exact same shape, <code>litellm.completion(model=..., messages=...)</code>, the exact same OpenAI-style <code>messages</code> list, and the exact same response path, <code>response.choices[0].message.content</code>, regardless of which provider is behind it. LiteLLM standardizes every provider's response back into OpenAI's shape, so the differences from earlier in this article (system-as-message vs. top-level vs. config field, <code>.choices[0].message.content</code> vs. filtering Claude's text blocks vs. <code>.text</code>) all disappear from your code.</p>
+<p>Look closely. All three calls use the same shape, <code>litellm.completion(model=..., messages=...)</code>, the same OpenAI-style <code>messages</code> list, and the same way to read the reply, <code>response.choices[0].message.content</code>. LiteLLM converts every provider's response back into OpenAI's shape. So all the differences from earlier in this article disappear from your code.</p>
 <div class="figure">
-  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="170" y="20" width="300" height="56" rx="8" fill="#3D4FE0" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="320" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#ffffff">litellm.completion(</text>
-    <text x="320" y="62" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" fill="#ffffff">model=..., messages=...)</text>
-
-    <path d="M320 76 L320 96" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowA)"/>
-
-    <rect x="50" y="97" width="540" height="46" rx="8" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="320" y="125" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#A8712E">LiteLLM: one interface, provider-specific translation underneath</text>
-
-    <path d="M120 143 L120 163" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowA)"/>
-    <path d="M320 143 L320 163" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowA)"/>
-    <path d="M520 143 L520 163" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowA)"/>
-
-    <rect x="20" y="164" width="200" height="86" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="120" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">OpenAI</text>
-    <text x="120" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">chat.completions</text>
-    <text x="120" y="222" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">.create()</text>
-    <text x="120" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">system: in messages</text>
-
-    <rect x="220" y="164" width="200" height="86" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="320" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Anthropic</text>
-    <text x="320" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">messages.create()</text>
-    <text x="320" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">system: top-level param</text>
-
-    <rect x="420" y="164" width="200" height="86" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="520" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1A1F2B">Gemini</text>
-    <text x="520" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#565F70">models.generate_content()</text>
-    <text x="520" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#565F70" font-style="italic">system: inside config</text>
-
-    <text x="320" y="278" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#565F70" font-style="italic">your code only ever sees the top box, regardless of which provider answers</text>
-
-    <defs>
-      <marker id="arrowA" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 1 — LiteLLM sits between your code and every provider, translating one consistent call shape into each provider's own convention.</div>
+<svg viewbox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#7C3AED" height="56" rx="8" stroke="#7C3AED" stroke-width="1.5" width="300" x="170" y="20"></rect>
+<text fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" text-anchor="middle" x="320" y="44">litellm.completion(</text>
+<text fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" text-anchor="middle" x="320" y="62">model=..., messages=...)</text>
+<path d="M320 76 L320 96" marker-end="url(#arrowA)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#EC4899" fill-opacity="0.10" height="46" rx="8" stroke="#EC4899" stroke-width="1.5" width="540" x="50" y="97"></rect>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="320" y="125">LiteLLM: one interface, provider-specific translation underneath</text>
+<path d="M120 143 L120 163" marker-end="url(#arrowA)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M320 143 L320 163" marker-end="url(#arrowA)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M520 143 L520 163" marker-end="url(#arrowA)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="86" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="200" x="20" y="164"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="120" y="188">OpenAI</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="120" y="208">chat.completions</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="120" y="222">.create()</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="120" y="240">system: in messages</text>
+<rect fill="#ffffff" height="86" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="200" x="220" y="164"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="320" y="188">Anthropic</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="320" y="208">messages.create()</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="320" y="240">system: top-level param</text>
+<rect fill="#ffffff" height="86" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="200" x="420" y="164"></rect>
+<text fill="#14122B" font-family="Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle" x="520" y="188">Gemini</text>
+<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="520" y="208">models.generate_content()</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" text-anchor="middle" x="520" y="240">system: inside config</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="278">your code only ever sees the top box, regardless of which provider answers</text>
+<defs>
+<marker id="arrowA" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 1: LiteLLM sits between your code and every provider, translating one consistent call shape into each provider's own convention.</div>
 </div>
-<div class="walkthrough"><p class="wt-label">Three things make that work</p><ul><li><strong>Authentication is still per-provider.</strong> LiteLLM doesn't remove the need for an OpenAI key, an Anthropic key, and a Google key; it just reads whichever one it needs from your environment automatically (<code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>GOOGLE_API_KEY</code>), based on the <code>model</code> string. This is exactly why <code>load_dotenv()</code> still runs before any of these calls.</li><li><strong>The <code>model</code> string tells LiteLLM which provider to route to.</strong> OpenAI and Anthropic model names are recognized directly, <code>gpt-5.5</code> and <code>claude-sonnet-5</code> need no prefix. Most other providers need a <code>provider/model-name</code> prefix, which is why the Gemini call above uses <code>gemini/gemini-3.8-flash</code> instead of the bare name.</li><li><strong>Provider quirks get absorbed, not just renamed.</strong> Both of Claude's surprises from Article 2 disappear here. LiteLLM fills in Anthropic's required <code>max_tokens</code> for you (it defaults to the model's maximum output, so pass your own <code>max_tokens=</code> if you want a tighter cost ceiling), and it pulls Claude's thinking out of <code>message.content</code>, so that field holds only the answer, with the reasoning available separately as <code>message.reasoning_content</code>.</li></ul></div>
-<p>Streaming works the same way, with the same <code>stream=True</code> flag from Article 2's OpenAI example, now working identically no matter which provider string you pass:</p>
+<p>Three things make this work:</p>
+<ul>
+<li><strong>Each provider still needs its own key.</strong> LiteLLM does not remove the need for an OpenAI key, an Anthropic key and a Google key. It reads the one it needs from your environment automatically (<code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code> or <code>GOOGLE_API_KEY</code>), based on the <code>model</code> string. That is why <code>load_dotenv()</code> still runs first.</li>
+<li><strong>The <code>model</code> string tells LiteLLM which provider to use.</strong> It recognises OpenAI and Anthropic model names directly, so <code>gpt-5.5</code> and <code>claude-sonnet-5</code> need no prefix. Most other providers need a <code>provider/model-name</code> prefix. That is why the Gemini call uses <code>gemini/gemini-3.8-flash</code> instead of just the model name.</li>
+<li><strong>Provider differences are handled for you, not just renamed.</strong> Both of Claude's surprises from Article 2 disappear. LiteLLM fills in Anthropic's required <code>max_tokens</code> for you. (It uses the model's maximum output, which is very large, so pass your own <code>max_tokens=</code> if you want a lower cost limit.) It also takes Claude's thinking out of <code>message.content</code>, so that field holds only the answer. The reasoning is available separately in <code>message.reasoning_content</code>.</li>
+</ul>
+<p>Streaming works in the same way, with the same <code>stream=True</code> flag as Article 2's OpenAI example, now for any provider:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="n">stream</span> <span class="o">=</span> <span class="n">litellm</span><span class="o">.</span><span class="n">completion</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;claude-sonnet-5&quot;</span><span class="p">,</span>
-    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;Write a short poem about the ocean.&quot;</span><span class="p">}],</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"claude-sonnet-5"</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Write a short poem about the ocean."</span><span class="p">}],</span>
     <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">delta</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>
     <span class="k">if</span> <span class="n">delta</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
+        <span class="nb">print</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div>
 <h2 id="a-simple-model-router">A simple model router</h2>
-<p>One genuinely practical thing LiteLLM's uniformity buys you: routing different queries to different models based on how demanding they are, without rewriting any call-handling logic, since every provider now speaks the same shape:</p>
+<p>LiteLLM's single shape makes one practical thing easy: <strong>routing</strong>, which means sending different questions to different models depending on how hard they are. You do not need to rewrite any code that handles the call, because every provider now uses the same shape:</p>
 <div class="code"><div class="code-head"><span class="code-lang">python</span><button class="copy-btn" type="button">Copy</button></div><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">choose_model</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;A deliberately simple router: short prompts go to a cheap, fast</span>
-<span class="sd">    model; anything longer is assumed to need more reasoning capability.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""A deliberately simple router: short prompts go to a cheap, fast</span>
+<span class="sd">    model; anything longer is assumed to need more reasoning capability."""</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;gemini/gemini-3.5-flash-lite&quot;</span>
-    <span class="k">return</span> <span class="s2">&quot;claude-sonnet-5&quot;</span>
+        <span class="k">return</span> <span class="s2">"gemini/gemini-3.5-flash-lite"</span>
+    <span class="k">return</span> <span class="s2">"claude-sonnet-5"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">choose_model</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">litellm</span><span class="o">.</span><span class="n">completion</span><span class="p">(</span>
         <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
     <span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[routed to </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[routed to </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="n">ask</span><span class="p">(</span><span class="s2">&quot;What&#39;s 12 * 7?&quot;</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">ask</span><span class="p">(</span><span class="s2">&quot;Walk me through the trade-offs between a monolith and microservices for a 5-person startup building a B2B SaaS product.&quot;</span><span class="p">))</span></code></pre></div>
+<span class="nb">print</span><span class="p">(</span><span class="n">ask</span><span class="p">(</span><span class="s2">"What's 12 * 7?"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ask</span><span class="p">(</span><span class="s2">"Walk me through the trade-offs between a monolith and microservices for a 5-person startup building a B2B SaaS product."</span><span class="p">))</span></code></pre></div>
+<div class="walkthrough"><p class="wt-label">What each piece does</p><ul>
+<li><code>choose_model</code> looks at the length of the prompt. Short prompts (under 100 characters) go to the cheap Flash-Lite model. Longer prompts go to Claude.</li>
+<li><code>ask</code> calls <code>choose_model</code>, then makes one <code>litellm.completion</code> call with whatever model name it got back, and prints which model it used.</li>
+<li>The two <code>print(ask(...))</code> lines at the end send one short and one long question, so you can see both routes.</li>
+</ul></div>
+
 <div class="figure">
-  <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
-    <rect x="260" y="16" width="120" height="40" rx="8" fill="#ffffff" stroke="#E6E4DD" stroke-width="1.5"/>
-    <text x="320" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#1A1F2B">prompt</text>
-
-    <path d="M320 56 L320 76" stroke="#B9B6AB" stroke-width="1.5" marker-end="url(#arrowB)"/>
-
-    <polygon points="320,78 410,118 320,158 230,118" fill="#3D4FE0" fill-opacity="0.10" stroke="#3D4FE0" stroke-width="1.5"/>
-    <text x="320" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">len(prompt)</text>
-    <text x="320" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3D4FE0">&lt; 100 ?</text>
-
-    <path d="M230 118 L120 118 L120 148" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowB)"/>
-    <text x="165" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#1E8A72" font-weight="700">yes</text>
-
-    <path d="M410 118 L520 118 L520 148" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowB)"/>
-    <text x="475" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#A8712E" font-weight="700">no</text>
-
-    <rect x="30" y="149" width="180" height="52" rx="8" fill="#1E8A72" fill-opacity="0.10" stroke="#1E8A72" stroke-width="1.5"/>
-    <text x="120" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E8A72">gemini/gemini-3.5</text>
-    <text x="120" y="181" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1E8A72">-flash-lite</text>
-    <text x="120" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">cheap &amp; fast</text>
-
-    <rect x="430" y="149" width="180" height="52" rx="8" fill="#A8712E" fill-opacity="0.10" stroke="#A8712E" stroke-width="1.5"/>
-    <text x="520" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#A8712E">claude-sonnet-5</text>
-    <text x="520" y="192" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#565F70">more capable</text>
-
-    <path d="M120 201 L120 220 L320 220 L320 236" stroke="#B9B6AB" stroke-width="1.5" fill="none"/>
-    <path d="M520 201 L520 220 L320 220 L320 236" stroke="#B9B6AB" stroke-width="1.5" fill="none" marker-end="url(#arrowB)"/>
-
-    <text x="320" y="252" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1F2B">litellm.completion(model, messages)</text>
-
-    <defs>
-      <marker id="arrowB" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#B9B6AB"/>
-      </marker>
-    </defs>
-  </svg>
-  <div class="figure-caption">Fig. 2 — The router only ever decides a model-name string; the call underneath is identical either way.</div>
+<svg viewbox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#ffffff" height="40" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="120" x="260" y="16"></rect>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle" x="320" y="41">prompt</text>
+<path d="M320 56 L320 76" marker-end="url(#arrowB)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<polygon fill="#7C3AED" fill-opacity="0.10" points="320,78 410,118 320,158 230,118" stroke="#7C3AED" stroke-width="1.5"></polygon>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="114">len(prompt)</text>
+<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="128">&lt; 100 ?</text>
+<path d="M230 118 L120 118 L120 148" fill="none" marker-end="url(#arrowB)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<text fill="#0891B2" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="165" y="112">yes</text>
+<path d="M410 118 L520 118 L520 148" fill="none" marker-end="url(#arrowB)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="475" y="112">no</text>
+<rect fill="#0891B2" fill-opacity="0.10" height="52" rx="8" stroke="#0891B2" stroke-width="1.5" width="180" x="30" y="149"></rect>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="120" y="168">gemini/gemini-3.5</text>
+<text fill="#0891B2" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="120" y="181">-flash-lite</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="120" y="194">cheap &amp; fast</text>
+<rect fill="#EC4899" fill-opacity="0.10" height="52" rx="8" stroke="#EC4899" stroke-width="1.5" width="180" x="430" y="149"></rect>
+<text fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="520" y="176">claude-sonnet-5</text>
+<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle" x="520" y="192">more capable</text>
+<path d="M120 201 L120 220 L320 220 L320 236" fill="none" stroke="#C4BEE0" stroke-width="1.5"></path>
+<path d="M520 201 L520 220 L320 220 L320 236" fill="none" marker-end="url(#arrowB)" stroke="#C4BEE0" stroke-width="1.5"></path>
+<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" x="320" y="252">litellm.completion(model, messages)</text>
+<defs>
+<marker id="arrowB" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
+<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+</marker>
+</defs>
+</svg>
+<div class="figure-caption">Fig. 2: The router only ever decides a model-name string; the call underneath is identical either way.</div>
 </div>
-<p>This is deliberately naive, real routing logic would weigh accuracy requirements, latency budgets, and actual cost data rather than just prompt length, but the shape is real: <code>choose_model</code> returns a plain string, and <code>ask</code> doesn't care what that string is. Swap in a smarter <code>choose_model</code> later and nothing else in the function changes. That's the actual payoff of a unified interface: not that it's shorter to type, but that your application logic stops needing to know which provider is underneath it.</p>
+<p>This router is deliberately simple. A real one would consider accuracy needs, speed and real cost data, not just the length of the prompt. But the idea is real: <code>choose_model</code> returns a plain string, and <code>ask</code> does not care what that string is. Later you can replace <code>choose_model</code> with something smarter, and nothing else changes. That is the real benefit of one shared interface. It is not that you type less. It is that your application no longer needs to know which provider is underneath.</p>
 <h2 id="what-litellm-doesn-t-solve">What LiteLLM doesn't solve</h2>
-<p>It's worth being precise about what just got fixed and what didn't. LiteLLM solves exactly one problem: talking to many providers through one consistent call shape. It does not give you chaining, retrieval, persistent memory management, structured output parsing, or tool-calling orchestration, all the other problems Article 1 listed as reasons "just call the API" stops working. LiteLLM is a thin, genuinely useful layer at the model-interface level. It is not, and doesn't try to be, an application framework.</p>
-<p>That's precisely the gap LangChain fills, and it's why LangChain's own model interface (which you'll meet in Article 5) solves a similar provider-switching problem to the one LiteLLM solves here, while also giving you everywhere else that raw API calls fall short.</p>
+<p>Let us be exact about what has been fixed and what has not. LiteLLM solves exactly one problem: talking to many providers with one call shape. It does not give you chaining, retrieval, memory management, structured output or tool calling, all the other problems Article 1 listed. LiteLLM is a thin and useful layer for calling models. It is not an application framework, and it does not try to be.</p>
+<p>That is exactly the gap LangChain fills. LangChain's own model interface, which you meet in Article 5, solves a provider-switching problem similar to LiteLLM's, and it also gives you building blocks for everything else where raw API calls fall short.</p>
 <h2 id="what-s-next">What's next</h2>
-<p class="closing">One more article before LangChain: the generation parameters, temperature, top-p, max tokens, and the rest, that every one of these SDKs exposes and that every framework eventually just passes straight through to the underlying API. Worth understanding directly before anything wraps them for you.</p>
-
-      <nav class="pager" aria-label="Series navigation">
-        <a class="pager-card prev" href="article-02-openai-anthropic-raw-sdks.html">
-          <span class="pager-label">&larr; Previous · Article 2</span>
-          <span class="pager-title">Your first LLM calls: OpenAI and Anthropic, no framework yet</span>
-        </a>
-        <a class="pager-card next" href="article-04-generation-parameters.html">
-          <span class="pager-label">Next · Article 4 &rarr;</span>
-          <span class="pager-title">Tuning generation: temperature, top-p, and the other parameters</span>
-        </a>
-      </nav>
-    </article>
-  </div>
+<p class="closing">There is one more article before LangChain. It covers the <strong>generation parameters</strong>, such as temperature, top-p and the maximum number of tokens, that every one of these SDKs offers, and that every framework simply passes on to the provider. It is worth understanding them directly before anything hides them from you.</p><nav aria-label="Series navigation" class="pager"><a class="pager-card prev" href="article-02-openai-anthropic-raw-sdks.html"><span class="pager-label">← Previous · Article 2</span><span class="pager-title">Your first LLM calls: OpenAI and Anthropic, no framework yet</span></a><a class="pager-card next" href="article-04-generation-parameters.html"><span class="pager-label">Next · Article 4 →</span><span class="pager-title">Tuning generation: temperature, top-p, and the other parameters</span></a></nav></article>
+</div>
 </main>
-
 <footer class="site-footer">
-  <div class="site-footer-inner">
-    <span class="footer-mark">Learning LangChain</span>
-    <span>A hands-on, 15-part series on LangChain 1.x</span>
-  </div>
+<div class="site-footer-inner">
+<span class="footer-mark">Learning LangChain</span>
+<span>A hands-on, 15-part series on LangChain 1.x</span>
+</div>
 </footer>
-
 <script>
 (function () {
   var bar = document.getElementById('progressBar');
