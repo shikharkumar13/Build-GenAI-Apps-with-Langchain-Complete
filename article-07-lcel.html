@@ -10,29 +10,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --ink: #14122B;
-  --ink-soft: #5B5A78;
-  --bg: #F7F6FD;
+  --ink: #0D2227;
+  --ink-soft: #4D686E;
+  --bg: #FAFAF7;
   --surface: #FFFFFF;
-  --line: #E7E4F5;
-  --violet: #7C3AED;
+  --line: #D5EAEE;
+  --violet: #0A7C93;
   --pink: #EC4899;
   --orange: #F97316;
   --cyan: #06B6D4;
   --green: #10B981;
-  --grad: linear-gradient(115deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
-  --grad-cool: linear-gradient(115deg, #06B6D4, #7C3AED);
-  --shadow: 0 1px 2px rgba(20,18,43,0.05), 0 12px 32px -14px rgba(76,29,149,0.22);
+  --grad: linear-gradient(115deg, #075E70 0%, #0A8BA3 55%, #24BCC8 100%);
+  --grad-cool: linear-gradient(115deg, #24BCC8, #075E70);
+  --shadow: 0 1px 2px rgba(10,35,40,0.05), 0 12px 32px -14px rgba(6,78,95,0.22);
   --radius: 18px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background:
-    radial-gradient(900px 600px at 105% 30%, rgba(6,182,212,0.08), transparent 60%),
-    radial-gradient(800px 600px at -10% 70%, rgba(236,72,153,0.07), transparent 60%),
-    var(--bg);
+  background: var(--bg);
   color: var(--ink);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
@@ -43,22 +40,22 @@ body {
 .progress-bar {
   position: fixed; top: 0; left: 0; height: 4px; width: 0%;
   background: var(--grad); z-index: 100;
-  box-shadow: 0 0 12px rgba(236,72,153,0.6);
+  box-shadow: 0 0 12px rgba(10,139,163,0.6);
 }
 
 /* Hero */
 .masthead {
   position: relative; overflow: hidden;
-  background: #120B2E;
+  background: #04262E;
   color: #fff;
   padding: 76px 24px 120px;
 }
 .masthead::before {
   content: ''; position: absolute; inset: -40%;
   background:
-    radial-gradient(closest-side at 20% 30%, rgba(124,58,237,0.85), transparent),
-    radial-gradient(closest-side at 75% 25%, rgba(236,72,153,0.75), transparent),
-    radial-gradient(closest-side at 60% 85%, rgba(249,115,22,0.55), transparent),
+    radial-gradient(closest-side at 20% 30%, rgba(10,124,147,0.9), transparent),
+    radial-gradient(closest-side at 75% 25%, rgba(36,188,200,0.55), transparent),
+    radial-gradient(closest-side at 60% 85%, rgba(16,185,129,0.35), transparent),
     radial-gradient(closest-side at 15% 90%, rgba(6,182,212,0.55), transparent);
   filter: blur(30px);
 }
@@ -102,7 +99,7 @@ h1 {
 }
 .ornament {
   width: 84px; height: 6px; border-radius: 6px; margin: 0 0 22px;
-  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6, #FB923C);
+  background: linear-gradient(90deg, #67E8F9, #22D3EE, #2DD4BF, #FBBF24);
   font-size: 0; overflow: hidden;
 }
 .dek {
@@ -120,7 +117,7 @@ h1 {
 
 .side-rail { position: sticky; top: 24px; align-self: start; }
 .side-rail-inner {
-  background: linear-gradient(180deg, #FAF8FF, #F4F1FE);
+  background: linear-gradient(180deg, #F4FAFB, #EAF5F7);
   border: 1px solid var(--line); border-radius: var(--radius);
   padding: 20px 16px 18px;
 }
@@ -137,13 +134,13 @@ h1 {
   padding: 7px 10px; border-radius: 10px;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.toc a:hover { background: rgba(124,58,237,0.07); color: var(--ink); }
+.toc a:hover { background: rgba(10,124,147,0.07); color: var(--ink); }
 .toc a.active {
   color: #fff; background: var(--grad); font-weight: 600;
-  box-shadow: 0 6px 16px -6px rgba(236,72,153,0.6);
+  box-shadow: 0 6px 16px -6px rgba(10,139,163,0.6);
 }
 .side-rail-divider { height: 1px; background: var(--line); margin: 16px 0; }
-.mini-progress-track { height: 8px; border-radius: 8px; background: #E9E5FA; overflow: hidden; margin: 0 8px 8px; }
+.mini-progress-track { height: 8px; border-radius: 8px; background: #D9EDF1; overflow: hidden; margin: 0 8px 8px; }
 .mini-progress-fill { height: 100%; background: var(--grad); border-radius: 8px; }
 .mini-progress-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); padding-left: 8px; }
 
@@ -157,7 +154,7 @@ h1 {
 }
 
 h2 {
-  --c1: #7C3AED; --c2: #EC4899;
+  --c1: #075E70; --c2: #24BCC8;
   counter-increment: section;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
@@ -172,7 +169,7 @@ h2::before {
   box-shadow: 0 8px 18px -8px var(--c2);
   display: flex; width: 44px;
 }
-.prose h2:nth-of-type(5n+1) { --c1: #7C3AED; --c2: #EC4899; }
+.prose h2:nth-of-type(5n+1) { --c1: #075E70; --c2: #24BCC8; }
 .prose h2:nth-of-type(5n+2) { --c1: #06B6D4; --c2: #3B82F6; }
 .prose h2:nth-of-type(5n+3) { --c1: #F97316; --c2: #EC4899; }
 .prose h2:nth-of-type(5n+4) { --c1: #10B981; --c2: #06B6D4; }
@@ -183,7 +180,7 @@ strong { font-weight: 700; color: var(--ink); }
 em { color: inherit; }
 code {
   font-family: 'JetBrains Mono', monospace; font-size: 0.82em; font-weight: 500;
-  background: #F3EEFF; color: #6D28D9;
+  background: #E1F3F6; color: #086577;
   padding: 0.14em 0.45em; border-radius: 6px;
 }
 ul, ol { padding-left: 26px; margin: 0 0 24px; }
@@ -213,7 +210,7 @@ li { margin-bottom: 12px; padding-left: 6px; }
 .prose > ul:not(.glossary) > li::before {
   content: ''; position: absolute; left: 4px; top: 0.62em;
   width: 11px; height: 11px; border-radius: 50%;
-  background: var(--grad); box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+  background: var(--grad); box-shadow: 0 0 0 4px rgba(10,139,163,0.12);
 }
 .prose > ul:not(.glossary) > li:nth-child(even)::before { background: var(--grad-cool); box-shadow: 0 0 0 4px rgba(6,182,212,0.14); }
 
@@ -238,7 +235,7 @@ li { margin-bottom: 12px; padding-left: 6px; }
     linear-gradient(var(--surface), var(--surface)) padding-box,
     var(--grad) border-box;
   border: 2px solid transparent;
-  box-shadow: 0 18px 40px -22px rgba(236,72,153,0.55);
+  box-shadow: 0 18px 40px -22px rgba(10,139,163,0.55);
 }
 .callout::before {
   content: '\26A1'; position: absolute; top: -18px; left: 24px;
@@ -257,11 +254,11 @@ li { margin-bottom: 12px; padding-left: 6px; }
 }
 .roadmap::before {
   content: ''; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px;
-  background: linear-gradient(180deg, #7C3AED, #EC4899, #F97316, #10B981, #06B6D4);
+  background: linear-gradient(180deg, #0A7C93, #24BCC8, #10B981, #F97316, #0A7C93);
   opacity: 0.35;
 }
 .roadmap li {
-  --c: #7C3AED;
+  --c: #0A7C93;
   counter-increment: step; position: relative;
   padding: 10px 0 10px 62px; margin: 0;
   font-size: 15.5px; font-weight: 500; color: var(--ink-soft);
@@ -280,7 +277,7 @@ li { margin-bottom: 12px; padding-left: 6px; }
 }
 .roadmap li.current {
   color: var(--ink); font-weight: 700;
-  background: linear-gradient(90deg, rgba(124,58,237,0.09), rgba(236,72,153,0.05), transparent);
+  background: linear-gradient(90deg, rgba(10,124,147,0.09), rgba(10,139,163,0.05), transparent);
   border-radius: 14px;
 }
 .roadmap li.current em {
@@ -290,13 +287,13 @@ li { margin-bottom: 12px; padding-left: 6px; }
 }
 .roadmap li.current::before {
   background: var(--grad); border-color: transparent; color: #fff;
-  box-shadow: 0 8px 20px -8px rgba(236,72,153,0.8);
+  box-shadow: 0 8px 20px -8px rgba(10,139,163,0.8);
 }
 
 /* Figures */
 .figure {
   margin: 48px 0; text-align: center; position: relative;
-  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  background: linear-gradient(180deg, #FFFFFF, #F7FCFD);
   border: 1px solid var(--line); border-radius: 22px;
   padding: 36px 28px 22px; box-shadow: var(--shadow);
 }
@@ -308,7 +305,7 @@ li { margin-bottom: 12px; padding-left: 6px; }
 .figure-caption {
   font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
   text-align: left; margin-top: 20px; padding: 12px 16px;
-  background: #F6F3FF; border-radius: 12px;
+  background: #E8F5F7; border-radius: 12px;
 }
 
 .closing {
@@ -326,10 +323,10 @@ li { margin-bottom: 12px; padding-left: 6px; }
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
   background: var(--grad); border-radius: var(--radius);
   padding: 20px 24px; color: #fff;
-  box-shadow: 0 16px 34px -18px rgba(236,72,153,0.8);
+  box-shadow: 0 16px 34px -18px rgba(10,139,163,0.8);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(124,58,237,0.9); }
+.pager-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(10,124,147,0.9); }
 .pager-card.next { text-align: right; }
 .pager-card.next:only-child { grid-column: 2; }
 .pager-label {
@@ -339,7 +336,7 @@ li { margin-bottom: 12px; padding-left: 6px; }
 .pager-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; }
 
 /* Footer */
-.site-footer { margin-top: 64px; background: #120B2E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
+.site-footer { margin-top: 64px; background: #04262E; color: rgba(255,255,255,0.7); padding: 36px 24px; position: relative; }
 .site-footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
 .site-footer-inner {
   max-width: 1060px; margin: 0 auto; display: flex; align-items: center;
@@ -347,7 +344,7 @@ li { margin-bottom: 12px; padding-left: 6px; }
 }
 .footer-mark {
   font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px;
-  background: linear-gradient(90deg, #22D3EE, #A78BFA, #F472B6); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: linear-gradient(90deg, #67E8F9, #22D3EE, #5EEAD4); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 @media (max-width: 1000px) {
@@ -377,30 +374,30 @@ h3 {
 h3::before {
   content: ''; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto;
   background: var(--grad); transform: rotate(45deg);
-  box-shadow: 0 0 0 4px rgba(236,72,153,0.12);
+  box-shadow: 0 0 0 4px rgba(10,139,163,0.12);
 }
-.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #7D7A9C; position: relative; }
+.toc a.toc-sub { font-size: 12.5px; padding: 5px 10px 5px 24px; color: #68878D; position: relative; }
 .toc a.toc-sub::before {
   content: ''; position: absolute; left: 12px; top: 50%; width: 5px; height: 5px;
-  border-radius: 50%; background: #C4BEE0; transform: translateY(-50%);
+  border-radius: 50%; background: #A6CFD6; transform: translateY(-50%);
 }
 .toc a.toc-sub.active { color: #fff; }
 .toc a.toc-sub.active::before { background: #fff; }
 
 /* Code blocks: dark editor window */
 .code {
-  background: #16122E; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(76,29,149,0.65);
-  border: 1px solid #2A2350;
+  background: #0A1E24; border-radius: 16px; margin: 10px 0 28px; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 18px 40px -22px rgba(6,78,95,0.65);
+  border: 1px solid #183A43;
 }
 .code-head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 14px 10px 16px; background: #1F1A40; border-bottom: 1px solid #2A2350;
+  padding: 10px 14px 10px 16px; background: #0F2B33; border-bottom: 1px solid #183A43;
 }
 .code-lang {
   display: inline-flex; align-items: center; gap: 12px;
   font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
-  letter-spacing: 0.06em; text-transform: uppercase; color: #A9A3D6;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #8CC3CB;
 }
 .code-lang::before {
   content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57;
@@ -408,7 +405,7 @@ h3::before {
 }
 .copy-btn {
   font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
-  color: #E9E6FF; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  color: #E4F5F7; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
   border-radius: 8px; padding: 4px 12px; cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -417,23 +414,23 @@ h3::before {
 .code pre {
   margin: 0; padding: 18px 22px 20px; overflow-x: auto;
   font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
-  scrollbar-color: #3B3270 transparent;
+  scrollbar-color: #28535E transparent;
 }
-.code pre code { background: none; color: #E9E6FF; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
+.code pre code { background: none; color: #E4F5F7; padding: 0; border-radius: 0; border: 0; font-size: inherit; font-weight: 400; }
 .code .k, .code .kn, .code .kd, .code .kc, .code .kr, .code .ow { color: #F472B6; font-weight: 600; }
 .code .s, .code .s1, .code .s2, .code .sa, .code .sd, .code .se { color: #86EFAC; }
 .code .si { color: #FCD34D; }
-.code .c, .code .c1, .code .cm { color: #8B87B5; font-style: italic; }
+.code .c, .code .c1, .code .cm { color: #7899A0; font-style: italic; }
 .code .nb, .code .bp, .code .vm { color: #67E8F9; }
 .code .mi, .code .m, .code .mf { color: #FDBA74; }
-.code .nf, .code .nc, .code .ne { color: #C4B5FD; font-weight: 600; }
+.code .nf, .code .nc, .code .ne { color: #7DD3FC; font-weight: 600; }
 .code .nd { color: #FCD34D; }
 .code .nn { color: #F9A8D4; }
 .code .o { color: #F9A8D4; }
 
 /* Line-by-line walkthroughs */
 .walkthrough {
-  position: relative; background: linear-gradient(180deg, #F8F6FF, #FFFFFF);
+  position: relative; background: linear-gradient(180deg, #F1F9FA, #FFFFFF);
   border: 1px solid var(--line); border-radius: 16px;
   padding: 20px 24px 8px 26px; margin: -6px 0 32px; overflow: hidden;
 }
@@ -480,7 +477,7 @@ h3::before {
 }
 table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; table-layout: fixed; }
 th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
-thead tr { background: linear-gradient(115deg, #7C3AED, #DB2777); }
+thead tr { background: linear-gradient(115deg, #075E70, #0EA5B7); }
 thead th {
   background: transparent; color: #fff;
   font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
@@ -488,8 +485,8 @@ thead th {
 }
 thead th code { text-transform: none; letter-spacing: 0; font-size: 0.95em; background: rgba(255,255,255,0.18); color: #fff; }
 tbody tr:last-child td { border-bottom: none; }
-tbody tr:nth-child(even) td { background: #FAF8FF; }
-tbody tr:hover td { background: #F3EEFF; }
+tbody tr:nth-child(even) td { background: #F4FAFB; }
+tbody tr:hover td { background: #E1F3F6; }
 td.row-label { font-weight: 700; color: var(--violet); font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; }
 td code { font-size: 0.8em; overflow-wrap: anywhere; word-break: break-word; }
 th:first-child, td:first-child { width: 20%; }
@@ -501,6 +498,14 @@ th:first-child, td:first-child { width: 20%; }
   table { table-layout: auto; min-width: 560px; }
   .note { padding-left: 22px; padding-top: 58px; }
 }
+
+/* Single-column layout: no side menu */
+.wrap { max-width: 1156px; }
+.masthead-inner { max-width: 962px; }
+.layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 52px 64px 0; }
+.prose { max-width: 962px; width: 100%; margin: 0 auto; }
+@media (max-width: 1000px) { .layout { padding: 40px 36px 0; } }
+@media (max-width: 640px) { .layout { padding: 30px 20px 0; } }
 </style>
 </head>
 <body>
@@ -518,16 +523,6 @@ th:first-child, td:first-child { width: 20%; }
 </header>
 <main class="wrap">
 <div class="layout">
-<aside class="side-rail">
-<div class="side-rail-inner">
-<div class="side-rail-label">In this article</div>
-<nav aria-label="Table of contents" class="toc"><a class="toc-main" href="#the-one-idea-underneath-everything-runnable">The one idea: Runnable</a><a class="toc-main" href="#rewriting-article-6-s-classifier-as-one-chain">Article 6's classifier as a chain</a><a class="toc-main" href="#runnableparallel-running-steps-side-by-side">RunnableParallel</a><a class="toc-sub" href="#the-tidewave-version">The Tidewave version</a><a class="toc-main" href="#batch-the-method-every-chain-already-has">.batch()</a><a class="toc-main" href="#where-lcel-stops-being-the-right-tool">Where LCEL stops</a><a class="toc-main" href="#what-s-next">What's next</a></nav>
-<div class="side-rail-divider"></div>
-<div class="side-rail-label">Series progress</div>
-<div class="mini-progress-track"><div class="mini-progress-fill" style="width:46.7%"></div></div>
-<div class="mini-progress-text">Article 7 of 15</div>
-</div>
-</aside>
 <article class="prose"><p>Look back at how Article 6 ended. You built a prompt with <code>template.invoke({...})</code>, and then called <code>.invoke()</code> again, on a model, with the result. Two steps, two variables, and one obvious question: why is this not one single expression? <strong>LCEL</strong>, the LangChain Expression Language, is the answer. It is less a separate feature to learn and more a natural result of one design decision that LangChain applies everywhere.</p>
 <h2 id="the-one-idea-underneath-everything-runnable">The one idea underneath everything: <code>Runnable</code></h2>
 <p>Every piece of LangChain you have used so far (a prompt template, a chat model) and every piece you will use soon (an output parser, a retriever) follows the same shared interface, called <strong><code>Runnable</code></strong>. An <em>interface</em> is a promise that a class offers certain methods. Anything that is a <code>Runnable</code> automatically gets these three methods, and they always mean the same thing:</p>
@@ -562,23 +557,23 @@ th:first-child, td:first-child { width: 20%; }
 </ul>
 <div class="figure">
 <svg viewbox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
-<rect fill="#ffffff" height="60" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="160" x="10" y="50"></rect>
-<text fill="#14122B" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="90" y="76">template</text>
-<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="90" y="94">ChatPromptValue</text>
-<path d="M170 80 L216 80" marker-end="url(#arrowL1)" stroke="#7C3AED" stroke-width="2"></path>
-<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="16" text-anchor="middle" x="193" y="70">|</text>
-<rect fill="#7C3AED" fill-opacity="0.10" height="60" rx="8" stroke="#7C3AED" stroke-width="1.5" width="160" x="220" y="50"></rect>
-<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="300" y="76">model</text>
-<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="300" y="94">AIMessage</text>
-<path d="M380 80 L426 80" marker-end="url(#arrowL1)" stroke="#7C3AED" stroke-width="2"></path>
-<text fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="16" text-anchor="middle" x="403" y="70">|</text>
-<rect fill="#EC4899" fill-opacity="0.10" height="60" rx="8" stroke="#EC4899" stroke-width="1.5" width="200" x="430" y="50"></rect>
-<text fill="#EC4899" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="530" y="76">StrOutputParser</text>
-<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="530" y="94">str</text>
-<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="140">each step's output type is the next step's input type</text>
+<rect fill="#ffffff" height="60" rx="8" stroke="#D5EAEE" stroke-width="1.5" width="160" x="10" y="50"></rect>
+<text fill="#0D2227" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="90" y="76">template</text>
+<text fill="#4D686E" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="90" y="94">ChatPromptValue</text>
+<path d="M170 80 L216 80" marker-end="url(#arrowL1)" stroke="#0A7C93" stroke-width="2"></path>
+<text fill="#0A7C93" font-family="JetBrains Mono, monospace" font-size="16" text-anchor="middle" x="193" y="70">|</text>
+<rect fill="#0A7C93" fill-opacity="0.10" height="60" rx="8" stroke="#0A7C93" stroke-width="1.5" width="160" x="220" y="50"></rect>
+<text fill="#0A7C93" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="300" y="76">model</text>
+<text fill="#4D686E" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="300" y="94">AIMessage</text>
+<path d="M380 80 L426 80" marker-end="url(#arrowL1)" stroke="#0A7C93" stroke-width="2"></path>
+<text fill="#0A7C93" font-family="JetBrains Mono, monospace" font-size="16" text-anchor="middle" x="403" y="70">|</text>
+<rect fill="#E8650F" fill-opacity="0.10" height="60" rx="8" stroke="#E8650F" stroke-width="1.5" width="200" x="430" y="50"></rect>
+<text fill="#E8650F" font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle" x="530" y="76">StrOutputParser</text>
+<text fill="#4D686E" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" x="530" y="94">str</text>
+<text fill="#4D686E" font-family="Inter, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="320" y="140">each step's output type is the next step's input type</text>
 <defs>
 <marker id="arrowL1" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
-<path d="M0,0 L8,4 L0,8 Z" fill="#7C3AED"></path>
+<path d="M0,0 L8,4 L0,8 Z" fill="#0A7C93"></path>
 </marker>
 </defs>
 </svg>
@@ -635,29 +630,29 @@ th:first-child, td:first-child { width: 20%; }
 <div class="code"><div class="code-head"><span class="code-lang">output</span><button class="copy-btn" type="button">Copy</button></div><pre><code>{'original': 'hello world from tidewave', 'upper': 'HELLO WORLD FROM TIDEWAVE', 'word_count': 4}</code></pre></div>
 <div class="figure">
 <svg viewbox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
-<rect fill="#ffffff" height="46" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="130" x="255" y="10"></rect>
-<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" x="320" y="38">"hello world..."</text>
-<path d="M320 56 L120 96" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
-<path d="M320 56 L320 96" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
-<path d="M320 56 L520 96" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
-<rect fill="#0891B2" fill-opacity="0.10" height="50" rx="8" stroke="#0891B2" stroke-width="1.5" width="160" x="40" y="97"></rect>
-<text fill="#0891B2" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="120" y="119">original</text>
-<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="120" y="136">RunnablePassthrough()</text>
-<rect fill="#7C3AED" fill-opacity="0.10" height="50" rx="8" stroke="#7C3AED" stroke-width="1.5" width="160" x="240" y="97"></rect>
-<text fill="#7C3AED" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="320" y="119">upper</text>
-<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="320" y="136">RunnableLambda(...)</text>
-<rect fill="#EC4899" fill-opacity="0.10" height="50" rx="8" stroke="#EC4899" stroke-width="1.5" width="160" x="440" y="97"></rect>
-<text fill="#EC4899" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="520" y="119">word_count</text>
-<text fill="#5B5A78" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="520" y="136">RunnableLambda(...)</text>
-<path d="M120 147 L280 180" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
-<path d="M320 147 L320 180" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
-<path d="M520 147 L360 180" marker-end="url(#arrowL2)" stroke="#C4BEE0" stroke-width="1.5"></path>
-<rect fill="#ffffff" height="50" rx="8" stroke="#E7E4F5" stroke-width="1.5" width="340" x="150" y="181"></rect>
-<text fill="#14122B" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="203">{'original': ..., 'upper': ..., 'word_count': 4}</text>
-<text fill="#5B5A78" font-family="Inter, sans-serif" font-size="10" text-anchor="middle" x="320" y="220">one dict, keyed by branch name</text>
+<rect fill="#ffffff" height="46" rx="8" stroke="#D5EAEE" stroke-width="1.5" width="130" x="255" y="10"></rect>
+<text fill="#0D2227" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" x="320" y="38">"hello world..."</text>
+<path d="M320 56 L120 96" marker-end="url(#arrowL2)" stroke="#A6CFD6" stroke-width="1.5"></path>
+<path d="M320 56 L320 96" marker-end="url(#arrowL2)" stroke="#A6CFD6" stroke-width="1.5"></path>
+<path d="M320 56 L520 96" marker-end="url(#arrowL2)" stroke="#A6CFD6" stroke-width="1.5"></path>
+<rect fill="#0E9F6E" fill-opacity="0.10" height="50" rx="8" stroke="#0E9F6E" stroke-width="1.5" width="160" x="40" y="97"></rect>
+<text fill="#0E9F6E" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="120" y="119">original</text>
+<text fill="#4D686E" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="120" y="136">RunnablePassthrough()</text>
+<rect fill="#0A7C93" fill-opacity="0.10" height="50" rx="8" stroke="#0A7C93" stroke-width="1.5" width="160" x="240" y="97"></rect>
+<text fill="#0A7C93" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="320" y="119">upper</text>
+<text fill="#4D686E" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="320" y="136">RunnableLambda(...)</text>
+<rect fill="#E8650F" fill-opacity="0.10" height="50" rx="8" stroke="#E8650F" stroke-width="1.5" width="160" x="440" y="97"></rect>
+<text fill="#E8650F" font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle" x="520" y="119">word_count</text>
+<text fill="#4D686E" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle" x="520" y="136">RunnableLambda(...)</text>
+<path d="M120 147 L280 180" marker-end="url(#arrowL2)" stroke="#A6CFD6" stroke-width="1.5"></path>
+<path d="M320 147 L320 180" marker-end="url(#arrowL2)" stroke="#A6CFD6" stroke-width="1.5"></path>
+<path d="M520 147 L360 180" marker-end="url(#arrowL2)" stroke="#A6CFD6" stroke-width="1.5"></path>
+<rect fill="#ffffff" height="50" rx="8" stroke="#D5EAEE" stroke-width="1.5" width="340" x="150" y="181"></rect>
+<text fill="#0D2227" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle" x="320" y="203">{'original': ..., 'upper': ..., 'word_count': 4}</text>
+<text fill="#4D686E" font-family="Inter, sans-serif" font-size="10" text-anchor="middle" x="320" y="220">one dict, keyed by branch name</text>
 <defs>
 <marker id="arrowL2" markerheight="8" markerwidth="8" orient="auto" refx="4" refy="4">
-<path d="M0,0 L8,4 L0,8 Z" fill="#C4BEE0"></path>
+<path d="M0,0 L8,4 L0,8 Z" fill="#A6CFD6"></path>
 </marker>
 </defs>
 </svg>
